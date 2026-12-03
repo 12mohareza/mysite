@@ -3,13 +3,365 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>درس‌های عربی</title>
+  <meta name="theme-color" content="#123d3a">
+  <meta name="description" content="فهرست درس‌های عربی پایه‌های هفتم، هشتم و نهم">
+  <title>آموزش عربی | فهرست درس‌ها</title>
+  <style>
+    :root {
+      --ink: #183b38;
+      --muted: #6c817d;
+      --paper: #fffefa;
+      --bg: #f4f7f2;
+      --line: #e5ebe3;
+      --green: #17665c;
+      --green-dark: #123d3a;
+      --gold: #d8a84e;
+      --gold-soft: #fbf3df;
+      --blue: #427c94;
+      --blue-soft: #eaf3f6;
+      --plum: #86617e;
+      --plum-soft: #f5edf3;
+      --shadow: 0 18px 48px rgba(30, 67, 58, .09);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 30px 22px 48px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 5%, rgba(216,168,78,.13), transparent 21rem),
+        radial-gradient(circle at 96% 34%, rgba(66,124,148,.10), transparent 24rem),
+        var(--bg);
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      line-height: 1.85;
+    }
+    a { -webkit-tap-highlight-color: transparent; }
+    .page { width: min(1240px, 100%); margin: 0 auto; }
+
+    /* سربرگ و تصویرسازی */
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(270px, .85fr);
+      align-items: center;
+      gap: 18px;
+      min-height: 270px;
+      overflow: hidden;
+      padding: 34px 42px;
+      margin-bottom: 25px;
+      color: #fffdf5;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 30px;
+      background: linear-gradient(115deg, #123d3a 0%, #17665c 57%, #2d7c70 100%);
+      box-shadow: 0 22px 55px rgba(18,61,58,.19);
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 46% 54% 58% 42%;
+      transform: rotate(35deg);
+      pointer-events: none;
+    }
+    .hero::before { inset: -145px auto auto -55px; }
+    .hero::after { inset: auto -145px -190px auto; width: 330px; height: 330px; }
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      margin-bottom: 10px;
+      color: #f9e8bd;
+      border: 1px solid rgba(244,220,166,.33);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      font-size: 12px;
+    }
+    .eyebrow::before {
+      content: "✦";
+      color: #f0c76f;
+      font-size: 13px;
+    }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 43px); font-weight: 800; letter-spacing: -.8px; }
+    .hero p { margin: 8px 0 0; color: #dcece5; font-size: 15px; }
+    .hero-note { margin-top: 17px !important; color: #f6dfaa !important; font-size: 12px !important; }
+    .hero-art { position: relative; z-index: 1; width: 100%; max-width: 390px; justify-self: center; filter: drop-shadow(0 15px 18px rgba(0,0,0,.15)); }
+
+    /* نوار جست‌وجو */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 17px;
+      margin-bottom: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,254,250,.88);
+      box-shadow: 0 8px 24px rgba(30,67,58,.045);
+    }
+    .search-icon { flex: 0 0 auto; color: var(--green); }
+    .toolbar input {
+      width: 100%;
+      min-width: 0;
+      padding: 7px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+    .toolbar input::placeholder { color: #91a19c; }
+    .hint { flex: 0 0 auto; color: #93a19a; font-size: 11px; }
+
+    /* سه ستون پایه‌ها */
+    .grades {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 19px;
+    }
+    .grade {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .grade:hover { transform: translateY(-3px); box-shadow: 0 22px 52px rgba(30,67,58,.12); }
+    .grade-head {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 91px;
+      padding: 18px 19px;
+      border-bottom: 1px solid var(--line);
+    }
+    .grade-number {
+      display: grid;
+      place-items: center;
+      flex: 0 0 49px;
+      width: 49px;
+      height: 49px;
+      border-radius: 16px;
+      font-size: 23px;
+      font-weight: 800;
+    }
+    .grade-head h2 { margin: 0; font-size: 19px; }
+    .grade-head p { margin: 1px 0 0; color: var(--muted); font-size: 11px; }
+    .grade7 .grade-number { color: var(--green); background: #e7f2ec; }
+    .grade8 .grade-number { color: var(--blue); background: var(--blue-soft); }
+    .grade9 .grade-number { color: var(--plum); background: var(--plum-soft); }
+    .grade7 .grade-head { background: linear-gradient(115deg, #fbfefa, #f1f8f2); }
+    .grade8 .grade-head { background: linear-gradient(115deg, #fff, #f1f7f9); }
+    .grade9 .grade-head { background: linear-gradient(115deg, #fff, #faf3f8); }
+    .lesson-list { display: grid; gap: 8px; padding: 13px; }
+    .lesson {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 54px;
+      padding: 9px 11px;
+      border: 1px solid #edf0ea;
+      border-radius: 13px;
+      color: var(--ink);
+      background: #fff;
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .lesson:hover, .lesson:focus-visible {
+      border-color: #b9d2c6;
+      background: #f7fbf7;
+      transform: translateX(-2px);
+      outline: none;
+    }
+    .lesson-index {
+      display: grid;
+      place-items: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      color: var(--green);
+      background: #edf5ef;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .grade8 .lesson-index { color: var(--blue); background: var(--blue-soft); }
+    .grade9 .lesson-index { color: var(--plum); background: var(--plum-soft); }
+    .lesson-title { flex: 1; font-size: 13px; font-weight: 700; }
+    .lesson-arrow { color: #9aaba2; font-size: 18px; line-height: 1; transition: transform .16s ease; }
+    .lesson:hover .lesson-arrow { transform: translateX(-3px); }
+    .empty {
+      display: none;
+      padding: 22px;
+      margin: 20px 0;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #cad8cf;
+      border-radius: 16px;
+      background: #fffefa;
+    }
+    footer { padding: 24px 8px 0; text-align: center; color: #82938c; font-size: 11px; }
+    footer span { color: var(--gold); }
+
+    @media (max-width: 940px) {
+      .grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grade9 { grid-column: 1 / -1; }
+      .grade9 .lesson-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      body { padding: 14px 11px 30px; }
+      .hero { grid-template-columns: 1fr; gap: 3px; padding: 25px 21px 13px; border-radius: 23px; text-align: center; }
+      .hero-art { max-width: 260px; max-height: 150px; }
+      .hero p { font-size: 13px; }
+      .hero-note { margin-top: 10px !important; }
+      .toolbar { gap: 9px; padding: 10px 13px; }
+      .hint { display: none; }
+      .grades { grid-template-columns: 1fr; gap: 14px; }
+      .grade9 { grid-column: auto; }
+      .grade9 .lesson-list { grid-template-columns: 1fr; }
+      .grade-head { min-height: 78px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-  <h1>درس‌های عربی</h1>
-  <ul>
-    <li><a href="dars1.html">درس اول</a></li>
-    <li><a href="dars2.html">درس دوم</a></li>
-  </ul>
+  <main class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">گنجینهٔ یادگیری زبان عربی</div>
+        <h1>به دنیای عربی خوش آمدید</h1>
+        <p>درس‌هایت را انتخاب کن و قدم‌به‌قدم پیش برو.</p>
+        <p class="hero-note">هفتم · هشتم · نهم</p>
+      </div>
+      <svg class="hero-art" viewBox="0 0 430 255" role="img" aria-label="تصویرسازی کتاب باز و قلم برای آموختن زبان عربی" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bookL" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#e8d7b2"/></linearGradient>
+          <linearGradient id="bookR" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#eadfca"/></linearGradient>
+          <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7a94e"/><stop offset="1" stop-color="#a9782f"/></linearGradient>
+        </defs>
+        <circle cx="215" cy="126" r="104" fill="#ffffff" opacity=".07"/>
+        <circle cx="215" cy="126" r="91" fill="none" stroke="#f2d99e" stroke-width="1.5" stroke-dasharray="3 8" opacity=".6"/>
+        <g fill="#f1cf83" opacity=".95">
+          <path d="M68 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M350 53l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+          <circle cx="92" cy="158" r="3"/><circle cx="334" cy="178" r="3"/><circle cx="300" cy="42" r="2"/>
+        </g>
+        <g transform="translate(40 28)">
+          <path d="M37 151 Q111 127 175 160 Q239 127 313 151 L305 185 Q236 164 175 195 Q112 164 45 185Z" fill="url(#cover)" opacity=".9"/>
+          <path d="M42 140 Q108 115 174 149 L174 183 Q111 153 42 176Z" fill="url(#bookL)" stroke="#d9c69e" stroke-width="2"/>
+          <path d="M176 149 Q242 115 308 140 L308 176 Q239 153 176 183Z" fill="url(#bookR)" stroke="#d9c69e" stroke-width="2"/>
+          <path d="M174 149 Q176 164 176 183" fill="none" stroke="#bb9550" stroke-width="3"/>
+          <g fill="none" stroke="#c7b58f" stroke-width="1.5" stroke-linecap="round" opacity=".8">
+            <path d="M62 151q43-15 91 4M61 162q47-14 91 5M61 172q47-13 91 5"/>
+            <path d="M198 155q48-19 91-4M198 166q47-18 91-4M198 176q47-17 91-4"/>
+          </g>
+          <text x="110" y="139" text-anchor="middle" fill="#17665c" font-size="22" font-family="Tahoma,Arial" font-weight="bold">اِقْرَأْ</text>
+          <text x="247" y="139" text-anchor="middle" fill="#17665c" font-size="19" font-family="Tahoma,Arial">العَرَبِيَّة</text>
+          <path d="M185 119 Q215 93 253 72" fill="none" stroke="#e2b65f" stroke-width="7" stroke-linecap="round"/>
+          <path d="M250 74l17-17-5 23-12-6z" fill="#f7e1ab" stroke="#c18b37" stroke-width="1.2"/>
+          <path d="M264 59l12-13-4 18-8-5z" fill="#c18b37"/>
+        </g>
+        <path d="M333 203q21-13 39 0" fill="none" stroke="#f0cf89" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <path d="M49 211q18-13 36 0" fill="none" stroke="#f0cf89" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      </svg>
+    </header>
+
+    <div class="toolbar">
+      <svg class="search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="جست‌وجوی پایه یا شمارهٔ درس…" aria-label="جست‌وجوی درس‌ها">
+      <span class="hint">نام یا شمارهٔ درس را بنویس</span>
+    </div>
+
+    <div class="grades">
+      <section class="grade grade7" aria-labelledby="grade7-title">
+        <div class="grade-head">
+          <span class="grade-number">۷</span>
+          <div><h2 id="grade7-title">عربی هفتم</h2><p>درس‌ها به ترتیب</p></div>
+        </div>
+        <div class="lesson-list">
+          <a class="lesson" href="dars7.12.html"><span class="lesson-index">۱–۲</span><span class="lesson-title">درس اول و دوم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.34.html"><span class="lesson-index">۳–۴</span><span class="lesson-title">درس سوم و چهارم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.56.html"><span class="lesson-index">۵–۶</span><span class="lesson-title">درس پنجم و ششم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.78.html"><span class="lesson-index">۷–۸</span><span class="lesson-title">درس هفتم و هشتم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.910.html"><span class="lesson-index">۹–۱۰</span><span class="lesson-title">درس نهم و دهم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.1112.html"><span class="lesson-index">۱۱–۱۲</span><span class="lesson-title">درس یازدهم و دوازدهم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.1314.html"><span class="lesson-index">۱۳–۱۴</span><span class="lesson-title">درس سیزدهم و چهاردهم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.1516.html"><span class="lesson-index">۱۵–۱۶</span><span class="lesson-title">درس پانزدهم و شانزدهم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars7.17.html"><span class="lesson-index">۱۷</span><span class="lesson-title">درس هفدهم</span><span class="lesson-arrow">‹</span></a>
+        </div>
+      </section>
+
+      <section class="grade grade8" aria-labelledby="grade8-title">
+        <div class="grade-head">
+          <span class="grade-number">۸</span>
+          <div><h2 id="grade8-title">عربی هشتم</h2><p>درس‌ها به ترتیب</p></div>
+        </div>
+        <div class="lesson-list">
+          <a class="lesson" href="dars8.1.html"><span class="lesson-index">۱</span><span class="lesson-title">درس اول</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.2.html"><span class="lesson-index">۲</span><span class="lesson-title">درس دوم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.3.html"><span class="lesson-index">۳</span><span class="lesson-title">درس سوم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.4.html"><span class="lesson-index">۴</span><span class="lesson-title">درس چهارم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.5.html"><span class="lesson-index">۵</span><span class="lesson-title">درس پنجم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.6.html"><span class="lesson-index">۶</span><span class="lesson-title">درس ششم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.7.html"><span class="lesson-index">۷</span><span class="lesson-title">درس هفتم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.8.html"><span class="lesson-index">۸</span><span class="lesson-title">درس هشتم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.9.html"><span class="lesson-index">۹</span><span class="lesson-title">درس نهم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars8.10.html"><span class="lesson-index">۱۰</span><span class="lesson-title">درس دهم</span><span class="lesson-arrow">‹</span></a>
+        </div>
+      </section>
+
+      <section class="grade grade9" aria-labelledby="grade9-title">
+        <div class="grade-head">
+          <span class="grade-number">۹</span>
+          <div><h2 id="grade9-title">عربی نهم</h2><p>درس‌ها به ترتیب</p></div>
+        </div>
+        <div class="lesson-list">
+          <a class="lesson" href="dars9.1.html"><span class="lesson-index">۱</span><span class="lesson-title">درس اول</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.2.html"><span class="lesson-index">۲</span><span class="lesson-title">درس دوم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.3.html"><span class="lesson-index">۳</span><span class="lesson-title">درس سوم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.4.html"><span class="lesson-index">۴</span><span class="lesson-title">درس چهارم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.5.html"><span class="lesson-index">۵</span><span class="lesson-title">درس پنجم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.6.html"><span class="lesson-index">۶</span><span class="lesson-title">درس ششم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.7.html"><span class="lesson-index">۷</span><span class="lesson-title">درس هفتم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.8.html"><span class="lesson-index">۸</span><span class="lesson-title">درس هشتم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.9.html"><span class="lesson-index">۹</span><span class="lesson-title">درس نهم</span><span class="lesson-arrow">‹</span></a>
+          <a class="lesson" href="dars9.10.html"><span class="lesson-index">۱۰</span><span class="lesson-title">درس دهم</span><span class="lesson-arrow">‹</span></a>
+        </div>
+      </section>
+    </div>
+
+    <p class="empty" id="empty">درسی با این عبارت پیدا نشد؛ شماره یا نام دیگری را امتحان کن.</p>
+    <footer><span>✦</span> با آرزوی یادگیری شیرین و موفقیت <span>✦</span></footer>
+  </main>
+
+  <script>
+    const search = document.getElementById('search');
+    const lessons = [...document.querySelectorAll('.lesson')];
+    const groups = [...document.querySelectorAll('.grade')];
+    const empty = document.getElementById('empty');
+    search.addEventListener('input', () => {
+      const term = search.value.trim().toLocaleLowerCase('fa');
+      let visible = 0;
+      lessons.forEach(link => {
+        const match = link.textContent.toLocaleLowerCase('fa').includes(term);
+        link.hidden = !match;
+        if (match) visible++;
+      });
+      groups.forEach(group => {
+        group.hidden = !group.querySelector('.lesson:not([hidden])');
+      });
+      empty.style.display = visible ? 'none' : 'block';
+    });
+  </script>
 </body>
 </html>
