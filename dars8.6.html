@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عربی پایه هشتم — درس ششم: فِي السَّفَرِ</title>
+
+  <!-- فونت‌های فارسی و عربی -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            tealTravel: '#0f766e',
+            skyZiyarat: '#0284c7',
+            goldDome: '#d97706',
+            emeraldOk: '#059669'
+          },
+          fontFamily: {
+            fa: ['Vazirmatn', 'sans-serif'],
+            ar: ['Amiri', 'Vazirmatn', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- jsPDF برای ساخت واقعی فایل PDF گواهی‌نامه -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body { font-family: 'Vazirmatn', sans-serif; overflow-x: hidden; }
+    .font-arabic { font-family: 'Amiri', 'Vazirmatn', serif; line-height: 2.15; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeUp 0.25s ease-out forwards; }
+
+    /* لرزش ملایم برای پاسخ نادرست */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: shake 0.36s ease-in-out; }
+
+    /* افکت بصری پاشش ستاره برای پاسخ درست */
+    @keyframes starFly {
+      0% { transform: translate(0, 0) scale(0.45) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); opacity: 0; }
+    }
+    .star-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.3rem;
+      animation: starFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* فلش‌کارت سه‌بعدی */
+    .perspective-1000 { perspective: 1000px; }
+    .flip-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #0f766e88; border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-sky-50/35 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Toast Box -->
+  <div id="toast-box" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- مودال بازنشانی پیشرفت (بدون alert و confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeResetModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-teal-200 dark:border-slate-700 animate-fade text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-lg font-extrabold mb-1">بازنشانی پیشرفت فردی</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">آیا مطمئن هستید که می‌خواهید امتیازها و مراحل ذخیره‌شده خود را پاک کنید؟ (نمرات ثبت‌شده در تابلوی کلاس حفظ می‌شوند.)</p>
+      <div class="flex gap-2 justify-center">
+        <button onclick="confirmReset()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">بله، پاک شود</button>
+        <button onclick="closeResetModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال پیش‌نمایش گواهی‌نامه و دانلود PDF -->
+  <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closePdfModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl border border-teal-300 dark:border-slate-700 animate-fade space-y-4 max-h-[95vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-[#0f766e]">👁️ پیش‌نمایش گواهی‌نامه افتخار عربی هشتم — درس ششم (فِي السَّفَرِ)</h3>
+        <button onclick="closePdfModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold hover:bg-red-100 hover:text-red-600">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden border-2 border-teal-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+        <img id="pdf-preview-img" src="" alt="پیش‌نمایش گواهی‌نامه" class="w-full h-auto block" />
+      </div>
+      <div class="flex flex-wrap justify-center gap-2.5">
+        <button onclick="downloadCertPDF(S.previewRecord)" class="px-5 py-2.5 rounded-xl bg-[#0f766e] hover:bg-teal-800 text-white font-extrabold text-xs sm:text-sm shadow">📄 دانلود مستقیم فایل PDF</button>
+        <button onclick="openPdfNewTab(S.previewRecord)" class="px-5 py-2.5 rounded-xl bg-[#0284c7] hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm shadow">🔗 باز کردن PDF در تب جدید</button>
+        <button onclick="downloadCertPNG(S.previewRecord)" class="px-5 py-2.5 rounded-xl bg-[#d97706] hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow">🖼️ دانلود تصویر PNG</button>
+        <button onclick="closePdfModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs sm:text-sm">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- هدر چسبان بالا -->
+  <header class="bg-gradient-to-l from-[#0f766e] via-[#0284c7] to-[#d97706] text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-2xl shadow-inner">🕌</div>
+          <div>
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight">عربی پایه هشتم — درس ششم: فِي السَّفَرِ</h1>
+            <p class="text-[11px] sm:text-xs text-sky-100">صفحات ۷۱ تا ۸۴ • مضارع (۵) و فن ترجمه «لِمَاذَا / لَا» • گزینه‌های کاملاً تصادفی</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div onclick="goTab('report')" title="مشاهده کارنامه، PDF و پنل معلم" class="cursor-pointer flex items-center gap-3 bg-white/15 hover:bg-white/25 backdrop-blur px-3 py-1.5 rounded-2xl border border-white/25 transition">
+            <div class="text-center">
+              <div id="hdr-level" class="text-[10px] font-bold text-amber-200 leading-none">نوآموز 🌱</div>
+              <div id="hdr-score" class="text-sm font-extrabold text-amber-300 mt-0.5">۰ / ۱۰۰</div>
+            </div>
+            <div class="h-6 w-px bg-white/25"></div>
+            <div class="text-center">
+              <div class="text-[10px] text-sky-100 leading-none">نشان‌ها</div>
+              <div id="hdr-badges" class="text-xs font-extrabold text-amber-200 mt-0.5">۰ / ۶ 🏅</div>
+            </div>
+            <div class="h-6 w-px bg-white/25 hidden sm:block"></div>
+            <div class="w-20 sm:w-24 hidden sm:block">
+              <div class="flex justify-between text-[10px] text-sky-100 mb-0.5">
+                <span>پیشرفت</span>
+                <span id="hdr-pct">۰٪</span>
+              </div>
+              <div class="w-full h-2 bg-black/25 rounded-full overflow-hidden">
+                <div id="hdr-bar" class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="toggleDark()" id="dark-btn" title="تغییر حالت روشن / تاریک" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition">🌙</button>
+          <button onclick="openResetModal()" title="بازنشانی پیشرفت" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-red-500/80 flex items-center justify-center text-sm transition">🔄</button>
+        </div>
+      </div>
+
+      <!-- ۵ تب اصلی ناوبری -->
+      <nav class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5" id="main-nav">
+        <button onclick="goTab('t1')" data-tab="t1" class="nav-btn px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">🕌 واژگان، سفر و نور السماء (۲۰)</button>
+        <button onclick="goTab('t2')" data-tab="t2" class="nav-btn px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">⚙️ مضارع ۵، فن ترجمه و تمرین (۳۰)</button>
+        <button onclick="goTab('games')" data-tab="games" class="nav-btn px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">🎮 شهر بازی ۶ مرحله‌ای (۳۰)</button>
+        <button onclick="goTab('exam')" data-tab="exam" class="nav-btn px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">📝 آزمون جامع ۲۰ سؤال (۲۰)</button>
+        <button onclick="goTab('report')" data-tab="report" class="nav-btn col-span-2 sm:col-span-2 lg:col-span-1 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">🏆 کارنامه، پنل معلم و PDF</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- محتوای اصلی -->
+  <main id="app" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-6"></main>
+
+  <!-- فوتر -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-teal-200/60 dark:border-slate-800 py-4 mt-8 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>عربی زبان قرآن پایه هشتم (چاپ ۱۴۰۵) — درس ششم: فِي السَّفَرِ</span>
+      <span class="font-arabic text-base text-[#0f766e] dark:text-teal-400 font-bold">إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَ الْإِحْسَانِ</span>
+    </div>
+  </footer>
+
+  <!-- ==================== FIREBASE CLOUD STORAGE (SDK v11) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.CloudDB = {
+      connected: false,
+      user: null,
+      db: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'arabi8-lesson6-rand',
+      records: [],
+      async init() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            this.loadLocalFallback();
+            return;
+          }
+          const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          const app = initializeApp(cfg);
+          const auth = getAuth(app);
+          this.db = getFirestore(app);
+
+          // RULE 3: Auth before queries
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            this.user = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            this.user = cred.user;
+          }
+
+          if (!this.user) {
+            this.loadLocalFallback();
+            return;
+          }
+
+          this.connected = true;
+          // RULE 1 & 2: Strict path, simple collection query
+          const colRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'arabi8_lesson6_scores');
+          onSnapshot(colRef, (snap) => {
+            const list = [];
+            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            this.records = list;
+            if (window.onCloudRecordsUpdate) window.onCloudRecordsUpdate();
+          }, (err) => {
+            console.warn('Firestore snapshot fallback:', err);
+            this.connected = false;
+            this.loadLocalFallback();
+          });
+        } catch (e) {
+          console.warn('Firebase init fallback:', e);
+          this.connected = false;
+          this.loadLocalFallback();
+        }
+      },
+      loadLocalFallback() {
+        try {
+          const raw = localStorage.getItem('arabi8_lesson6_rand_leaderboard');
+          this.records = raw ? JSON.parse(raw) : [];
+        } catch (e) { this.records = []; }
+        if (window.onCloudRecordsUpdate) window.onCloudRecordsUpdate();
+      },
+      async saveScore(rec) {
+        try {
+          const raw = localStorage.getItem('arabi8_lesson6_rand_leaderboard');
+          const arr = raw ? JSON.parse(raw) : [];
+          arr.unshift(rec);
+          localStorage.setItem('arabi8_lesson6_rand_leaderboard', JSON.stringify(arr.slice(0, 120)));
+        } catch (e) {}
+
+        if (this.connected && this.user && this.db) {
+          try {
+            const colRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'arabi8_lesson6_scores');
+            await addDoc(colRef, rec);
+            return 'cloud';
+          } catch (e) {
+            console.warn('Cloud save fallback:', e);
+            this.loadLocalFallback();
+            return 'local';
+          }
+        } else {
+          this.loadLocalFallback();
+          return 'local';
+        }
+      }
+    };
+
+    window.CloudDB.init();
+  </script>
+
+  <!-- ==================== MAIN VISUAL ENGINE (100% VISUAL, ZERO AUDIO, FISHER-YATES RANDOMIZED) ==================== -->
+  <script>
+    // ================== ۰. الگوریتم استاندارد Fisher-Yates برای تصادفی‌سازی واقعی ==================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ================== ۱. بازخوردهای تمام‌بصری ==================
+    function spawnStars(x = window.innerWidth / 2, y = window.innerHeight / 2) {
+      const icons = ['⭐', '✨', '🌟', '🎉', '💫'];
+      for (let i = 0; i < 10; i++) {
+        const el = document.createElement('span');
+        el.className = 'star-particle';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+        const dist = 48 + Math.random() * 55;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 22}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 260}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 860);
+      }
+    }
+
+    function shakeEl(el) {
+      if (!el) return;
+      el.classList.remove('animate-shake');
+      void el.offsetWidth;
+      el.classList.add('animate-shake');
+    }
+
+    function toFa(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+    function toast(msg, type = 'ok') {
+      const box = document.getElementById('toast-box');
+      const d = document.createElement('div');
+      const map = { ok: 'bg-[#0f766e] text-white', gold: 'bg-[#d97706] text-white', err: 'bg-red-600 text-white', info: 'bg-[#0284c7] text-white' };
+      d.className = `${map[type] || map.ok} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold animate-fade`;
+      d.textContent = msg;
+      box.appendChild(d);
+      setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 300); }, 2500);
+    }
+
+    // ================== ۲. کتابخانه تصاویر برداری SVG اختصاصی (۳۶+ تصویر و صحنه) ==================
+    const SVG_BANK = {
+      num40: ['#e0f2fe','#0284c7','4️⃣0️⃣'], scale: ['#fef3c7','#d97706','⚖️'], num1: ['#d1fae5','#059669','🥇'],
+      pills: ['#fee2e2','#dc2626','💊'], ring: ['#fef3c7','#d97706','💍'], plane: ['#e0f2fe','#0284c7','✈️'],
+      syrup: ['#fce7f3','#db2777','🧴'], headache: ['#fee2e2','#dc2626','🤕'], bp: ['#ffe4e6','#be123c','🩺'],
+      caravan: ['#ccfbf1','#0f766e','🚌🕌'], pingpong: ['#dcfce7','#16a34a','🏓'], family: ['#ecfdf5','#059669','👨‍👩‍👧‍👦'],
+      noSign: ['#fee2e2','#dc2626','🚫'], askDoc: ['#e0f2fe','#0284c7','❓🩺'], sugar: ['#fef9c3','#ca8a04','🩸'],
+      night: ['#e0e7ff','#1e3a8a','🌙'], clinic: ['#cffafe','#0891b2','🏥'], together: ['#dcfce7','#15803d','🤝'],
+      rx: ['#fef3c7','#b45309','📋'], hide: ['#f1f5f9','#475569','🫣'], iftarM: ['#ffedd5','#ea580c','🍽️🧔'],
+      iftarF: ['#fce7f3','#db2777','🍽️👩'], martyr: ['#fee2e2','#dc2626','🌷📖'], library: ['#ccfbf1','#0f766e','📚'],
+      twoBoys: ['#dbeafe','#1d4ed8','👦👦'], twoGirls: ['#fce7f3','#be185d','👧👧'], farmFam: ['#dcfce7','#16a34a','🌾👨‍👩‍👧‍👦'],
+      kidsGrand: ['#fef3c7','#d97706','👦👧👵'], hoopoe: ['#ffedd5','#ea580c','🐦'], breeze: ['#cffafe','#0891b2','🍃'],
+      mountain: ['#dcfce7','#15803d','🏔️'], river: ['#cffafe','#0891b2','🏞️'], drinkBoys: ['#e0f2fe','#0284c7','🥤👦👦'],
+      thankMom: ['#fce7f3','#db2777','💐👩'], cross2: ['#fef9c3','#ca8a04','🚶‍♂️🚶‍♂️'], sadBoys: ['#e2e8f0','#475569','😔👦👦'],
+      digHole: ['#ffedd5','#9a3412','⛏️🕳️'], gardenGirls: ['#dcfce7','#16a34a','🌳👧👧'], win2: ['#fef3c7','#d97706','🏆👦👦'],
+      askTeacher: ['#ede9fe','#6d28d9','🙋‍♀️👩‍🏫'], scholar: ['#e0e7ff','#1e3a8a','👨‍🔬📖'], throwBall: ['#dcfce7','#16a34a','⚽👦'],
+      writeGirl: ['#fce7f3','#db2777','✍️👧']
+    };
+
+    function getSVG(key, cls = 'w-16 h-16') {
+      if (key === 'caravanBanner') {
+        return `<svg viewBox="0 0 640 150" class="${cls} w-full rounded-2xl border-2 border-amber-300 bg-gradient-to-l from-[#0f766e] via-[#0284c7] to-[#0f766e]">
+          <path d="M0,114 Q160,94 320,114 T640,114 L640,150 L0,150 Z" fill="#d97706" opacity="0.28"/>
+          <text x="72" y="66" text-anchor="middle" font-size="38">✈️</text>
+          <text x="145" y="108" text-anchor="middle" font-size="34">🚌</text>
+          <text x="558" y="90" text-anchor="middle" font-size="48">🕌</text>
+          <text x="345" y="54" text-anchor="middle" fill="#fde68a" font-size="28" font-weight="bold" font-family="Amiri">الدَّرْسُ السَّادِسُ: فِي السَّفَرِ</text>
+          <text x="345" y="90" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Vazirmatn">سفر کاروان خانواده آقای فتاحی از کرمان به نجف اشرف، کربلا، کاظمین و سامرا</text>
+          <text x="345" y="122" text-anchor="middle" fill="#ccfbf1" font-size="12" font-weight="bold" font-family="Vazirmatn">قواعد مضارع (۵): تَفْعَلُونَ • تَفْعَلْنَ • تَفْعَلَانِ  |  لِمَاذَا و نفی لَا / مَا</text>
+        </svg>`;
+      }
+      if (key === 'rxCard') {
+        return `<svg viewBox="0 0 540 165" class="${cls} w-full rounded-2xl border-2 border-teal-300 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+          <rect x="0" y="0" width="540" height="40" rx="12" fill="#0f766e"/>
+          <text x="270" y="26" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="bold" font-family="Vazirmatn">🏥 اَلْوَصْفَةُ الطِّبِّيَّةُ (نسخه پزشک درمانگاه برای السَّيِّدَةُ فَاطِمَةُ — ۴۰ ساله)</text>
+          <rect x="20" y="54" width="240" height="94" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="140" y="82" text-anchor="middle" font-size="22">💊💊💊</text>
+          <text x="140" y="108" text-anchor="middle" fill="#991b1b" font-size="14.5" font-weight="bold" font-family="Amiri">الْحُبُوبُ الْمُسَكِّنَةُ</text>
+          <text x="140" y="132" text-anchor="middle" fill="#475569" font-size="12" font-weight="bold" font-family="Vazirmatn">۳ قرص در روز: صَبَاحاً، ظُهْراً وَ مَسَاءً</text>
+          <rect x="280" y="54" width="240" height="94" rx="12" fill="#eff6ff" stroke="#0284c7" stroke-width="2"/>
+          <text x="400" y="82" text-anchor="middle" font-size="24">🧴</text>
+          <text x="400" y="108" text-anchor="middle" fill="#0284c7" font-size="14.5" font-weight="bold" font-family="Amiri">اَلشَّرَابُ</text>
+          <text x="400" y="132" text-anchor="middle" fill="#475569" font-size="12" font-weight="bold" font-family="Vazirmatn">شربت: مَرَّتَيْنِ فِي كُلِّ يَوْمٍ (۲ بار در روز)</text>
+        </svg>`;
+      }
+      const [bg, stroke, emo] = SVG_BANK[key] || ['#ccfbf1', '#0f766e', '✨'];
+      return `<svg viewBox="0 0 80 80" class="${cls} mx-auto select-none drop-shadow-sm">
+        <defs><linearGradient id="sv_${key}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#ffffff"/></linearGradient></defs>
+        <rect x="4" y="4" width="72" height="72" rx="18" fill="url(#sv_${key})" stroke="${stroke}" stroke-width="3"/>
+        <text x="40" y="50" text-anchor="middle" font-size="${emo.length > 2 ? 20 : 33}">${emo}</text>
+      </svg>`;
+    }
+
+    // نقشه تعاملی SVG سفر کاروان عتبات (۶ ایستگاه)
+    function renderCaravanMapSVG(stepIdx) {
+      const pts = [
+        { x: 545, y: 118, name: 'کرمان' },
+        { x: 455, y: 72, name: 'نجف اشرف' },
+        { x: 350, y: 118, name: 'کربلا' },
+        { x: 250, y: 78, name: 'کاظمین' },
+        { x: 150, y: 116, name: 'سامرا' },
+        { x: 60, y: 74, name: 'بازگشت' }
+      ];
+      const cur = pts[Math.min(stepIdx, 5)];
+      return `
+        <svg viewBox="0 0 600 175" class="w-full rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-sky-50 via-teal-50 to-amber-50 dark:from-slate-800 dark:to-slate-900">
+          <polyline points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="#0f766e" stroke-width="4" stroke-dasharray="8 5"/>
+          ${pts.map((p, i) => `
+            <circle cx="${p.x}" cy="${p.y}" r="14" fill="${i <= stepIdx ? '#059669' : '#cbd5e1'}" stroke="#ffffff" stroke-width="3"/>
+            <text x="${p.x}" y="${p.y + 30}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a" font-family="Vazirmatn">${p.name}</text>
+          `).join('')}
+          <g style="transition:all 0.45s" transform="translate(${cur.x}, ${cur.y - 24})">
+            <text x="0" y="0" text-anchor="middle" font-size="26">${stepIdx <= 1 ? '✈️' : '🚌'}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    // ================== ۳. وضعیت سراسری و ذخیره خودکار ==================
+    const STORE_KEY = 'arabi8_lesson6_rand_progress';
+    const S = {
+      tab: 't1',
+      sub: { t1: 'vocab', t2: 'mudari' },
+      dark: false,
+      // تب ۱ (۲۰ امتیاز)
+      vSeen: new Set(),
+      storyRead: new Set(),
+      ex1Ok: new Set(),
+      nurQuizOk: new Set(),
+      // تب ۲ (۳۰ امتیاز)
+      m8Cards: new Set(), mLabUsed: false,
+      fanLimaza: new Set(), fanNeg: new Set(),
+      ex2Ok: new Set(), ex3Ok: new Set(), ex4Ok: new Set(),
+      ex5Ok: new Set(), ex6Ok: new Set(), hw12Ok: new Set(),
+      // شهر بازی و آزمون
+      gameScores: { g1: 0, g2: 0, g3: 0, g4: 0, g5: 0, g6: 0 },
+      examBest: 0,
+      studentName: '', studentClass: '',
+      // حالت‌های موقت UI
+      fcIdx: 0, vFilter: 'all', vSearch: '',
+      storyCardMode: false, storyIdx: 0, showAllTr: false,
+      labVerb: 'فَرِحَ', labMode: 'pos',
+      ex6Gender: 'm',
+      // پنل معلم
+      tSearch: '', tClass: 'all', tSort: 'highest',
+      lastCert: null, previewRecord: null,
+      // بازی‌ها
+      activeGame: null,
+      g1Pool: [], g1Idx: 0, g1Ok: 0,
+      g2Pool: [], g2Idx: 0, g2Ok: 0, g2Combo: 0,
+      g3Pool: [], g3Idx: 0, g3Ok: 0,
+      g4Cards: [], g4Flip: [], g4Matched: new Set(), g4Moves: 0, g4Sec: 0, g4Int: null,
+      g5Pool: [], g5Idx: 0, g5Ok: 0,
+      g6Pool: [], g6Idx: 0, g6Built: [],
+      // آزمون
+      examItems: [], examAns: {}, examSub: false, examTimerOn: false, examRem: 900, examInt: null
+    };
+
+    const SET_KEYS = ['vSeen','storyRead','ex1Ok','nurQuizOk','m8Cards','fanLimaza','fanNeg','ex2Ok','ex3Ok','ex4Ok','ex5Ok','ex6Ok','hw12Ok'];
+
+    function loadS() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        SET_KEYS.forEach(k => { if (p[k]) S[k] = new Set(p[k]); });
+        S.mLabUsed = !!p.mLabUsed;
+        if (p.gameScores) S.gameScores = { ...S.gameScores, ...p.gameScores };
+        S.examBest = p.examBest || 0;
+        S.studentName = p.studentName || '';
+        S.studentClass = p.studentClass || '';
+        if (p.dark) { S.dark = true; document.documentElement.classList.add('dark'); }
+      } catch (e) {}
+    }
+
+    function saveS() {
+      try {
+        const out = {
+          mLabUsed: S.mLabUsed, gameScores: S.gameScores, examBest: S.examBest,
+          studentName: S.studentName, studentClass: S.studentClass, dark: S.dark
+        };
+        SET_KEYS.forEach(k => { out[k] = [...S[k]]; });
+        localStorage.setItem(STORE_KEY, JSON.stringify(out));
+      } catch (e) {}
+    }
+
+    // ================== ۴. محاسبه‌گر دقیق ۱۰۰ امتیازی ==================
+    function getScores() {
+      // تب ۱ (۲۰): واژه‌نامه ۵ + داستان ۵ + ت۱ (۵) + نورالسماء (۵) = ۲۰
+      const t1 = Math.min(20, +(
+        (Math.min(10, S.vSeen.size) / 10) * 5 +
+        (S.storyRead.size / 3) * 5 +
+        S.ex1Ok.size +
+        (S.nurQuizOk.size / 4) * 5
+      ).toFixed(1));
+
+      // تب ۲ (۳۰): مضارع۵ (۵) + فن ترجمه (۵) + ت۲و۳ (۵) + ت۴ (۵) + ت۵و۶ (۵) + تمرین خانه (۵) = ۳۰
+      const t2 = Math.min(30, +(
+        (((Math.min(4, S.m8Cards.size) / 4) * 2.5) + (S.mLabUsed ? 2.5 : 0)) +
+        (((S.fanLimaza.size + S.fanNeg.size) / 7) * 5) +
+        (((S.ex2Ok.size + S.ex3Ok.size) / 9) * 5) +
+        ((S.ex4Ok.size / 8) * 5) +
+        (((S.ex5Ok.size + S.ex6Ok.size) / 10) * 5) +
+        ((S.hw12Ok.size / 12) * 5)
+      ).toFixed(1));
+
+      const games = Math.min(30, +(Object.values(S.gameScores).reduce((a, b) => a + b, 0)).toFixed(1));
+      const exam = Math.min(20, S.examBest);
+      const total = Math.min(100, Math.round((t1 + t2 + games + exam) * 10) / 10);
+      return { t1, t2, games, exam, total };
+    }
+
+    function getLevel(t) {
+      if (t >= 90) return 'مسافر طلایی عتبات 👑';
+      if (t >= 75) return 'ممتاز 🌟';
+      if (t >= 50) return 'کوشا ⭐';
+      return 'نوآموز 🌱';
+    }
+
+    function getBadges(sc) {
+      return [
+        { ico: '🃏', name: 'کاوشگر واژگان', desc: 'یادگیری ۱۰+ واژه از ۲۱ واژه درس', ok: S.vSeen.size >= 10 },
+        { ico: '⚙️', name: 'استاد مضارع ۵', desc: 'کسب ۲۴+ از ۳۰ در قواعد و تمرین‌ها', ok: sc.t2 >= 24 },
+        { ico: '🔍', name: 'کارآگاه نفی و علت', desc: 'کسب ۴+ از ۵ در بازی کارآگاه نفی', ok: S.gameScores.g3 >= 4 },
+        { ico: '🎮', name: 'قهرمان شهر بازی', desc: 'کسب ۲۵+ از ۳۰ در ۶ مرحله بازی', ok: sc.games >= 25 },
+        { ico: '📝', name: 'ممتاز آزمون', desc: 'کسب ۱۷+ از ۲۰ در آزمون جامع', ok: sc.exam >= 17 },
+        { ico: '🕌', name: 'مسافر طلایی عتبات', desc: 'کسب ۹۰ امتیاز به بالا از ۱۰۰', ok: sc.total >= 90 }
+      ];
+    }
+
+    function syncHeader() {
+      const sc = getScores();
+      const bCount = getBadges(sc).filter(b => b.ok).length;
+      document.getElementById('hdr-score').textContent = `${toFa(sc.total)} / ۱۰۰`;
+      document.getElementById('hdr-badges').textContent = `${toFa(bCount)} / ۶ 🏅`;
+      document.getElementById('hdr-pct').textContent = `${toFa(Math.round(sc.total))}٪`;
+      document.getElementById('hdr-bar').style.width = `${Math.min(100, sc.total)}%`;
+      document.getElementById('hdr-level').textContent = getLevel(sc.total);
+      document.getElementById('dark-btn').textContent = S.dark ? '☀️' : '🌙';
+      saveS();
+    }
+
+    function toggleDark() { S.dark = !S.dark; document.documentElement.classList.toggle('dark', S.dark); syncHeader(); }
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function closePdfModal() { document.getElementById('pdf-preview-modal').classList.add('hidden'); }
+    function confirmReset() { localStorage.removeItem(STORE_KEY); location.reload(); }
+
+    window.onCloudRecordsUpdate = function () {
+      if (S.tab === 'report') render();
+    };
+
+    // ================== ۵. تولیدکننده ۱۰۰٪ واقعی PDF گواهی‌نامه (Canvas 1600×1130 + jsPDF) ==================
+    async function drawCertificateCanvas(rec) {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 1130;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 1600, 1130);
+      bgGrad.addColorStop(0, '#f0fdfa');
+      bgGrad.addColorStop(0.5, '#ffffff');
+      bgGrad.addColorStop(1, '#fffbeb');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1600, 1130);
+
+      // حاشیه اسلیمی فیروزه‌ای و طلایی
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(36, 36, 1528, 1058);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(62, 62, 1476, 1006);
+
+      ctx.fillStyle = '#d97706';
+      ctx.font = '42px Vazirmatn, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('❖', 102, 114); ctx.fillText('❖', 1498, 114);
+      ctx.fillText('❖', 102, 1044); ctx.fillText('❖', 1498, 1044);
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+
+      // بنر بالا
+      ctx.fillStyle = '#0f766e';
+      ctx.beginPath();
+      ctx.roundRect(300, 96, 1000, 66, 33);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 27px Vazirmatn, sans-serif';
+      ctx.fillText('گواهی‌نامه پایان درس ششم عربی پایه هشتم (فِي السَّفَرِ)', 800, 140);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 48px Vazirmatn, sans-serif';
+      ctx.fillText('کارنامه رسمی و تقدیرنامه افتخار', 800, 236);
+
+      ctx.fillStyle = '#0284c7';
+      ctx.font = 'bold 25px Vazirmatn, sans-serif';
+      ctx.fillText('سفر کاروان عتبات • مضارع (۵) • فن ترجمه «لِمَاذَا» و نفی «لَا / مَا»', 800, 290);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 28px Vazirmatn, sans-serif';
+      ctx.fillText('بدین‌وسیله گواهی می‌شود دانش‌آموز پرتلاش:', 800, 366);
+
+      ctx.fillStyle = '#0f766e';
+      ctx.font = '800 54px Vazirmatn, sans-serif';
+      ctx.fillText(rec.name || 'دانش‌آموز گرامی', 800, 444);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 24px Vazirmatn, sans-serif';
+      ctx.fillText(`کلاس: ${rec.className || 'هشتم ۱'}   |   تاریخ: ${rec.dateFa || ''}   |   کد رهگیری: ${rec.trackCode || 'AR8-L6'}`, 800, 502);
+
+      // مدال امتیاز نهایی
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(430, 544, 740, 102, 26);
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 38px Vazirmatn, sans-serif';
+      ctx.fillText(`امتیاز نهایی: ${toFa(rec.total)} از ۱۰۰  (${getLevel(rec.total)})`, 800, 610);
+
+      // ۴ باکس ریزنمرات
+      const boxes = [
+        ['واژگان، سفر و نور السماء', `${toFa(rec.t1)} / ۲۰`, '#0f766e'],
+        ['مضارع ۵، فن ترجمه و تمرین', `${toFa(rec.t2)} / ۳۰`, '#0284c7'],
+        ['شهر بازی (۶ مرحله)', `${toFa(rec.games)} / ۳۰`, '#d97706'],
+        ['آزمون جامع (۲۰ سؤال)', `${toFa(rec.exam)} / ۲۰`, '#059669']
+      ];
+      const bw = 310, gap = 28, startX = 138;
+      boxes.forEach(([lbl, val, col], i) => {
+        const bx = startX + i * (bw + gap);
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(bx, 694, bw, 120, 18);
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.font = 'bold 20px Vazirmatn, sans-serif';
+        ctx.fillText(lbl, bx + bw / 2, 741);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 32px Vazirmatn, sans-serif';
+        ctx.fillText(val, bx + bw / 2, 791);
+      });
+
+      // مهر رسمی طلایی
+      ctx.beginPath();
+      ctx.arc(245, 936, 72, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(245, 936, 58, 0, Math.PI * 2);
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#b45309';
+      ctx.font = '800 20px Vazirmatn, sans-serif';
+      ctx.fillText('مهر رسمی', 245, 930);
+      ctx.fillText('درس ۶ هشتم', 245, 958);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 26px Vazirmatn, sans-serif';
+      ctx.fillText('آفرین بر تلاش تو در مسیر یادگیری زبان قرآن!', 880, 926);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '22px Vazirmatn, sans-serif';
+      ctx.fillText(`نشان‌های افتخار: ${toFa(rec.badgesCount || 0)} از ۶   |   امضای دبیر عربی: ............................`, 880, 976);
+
+      return canvas;
+    }
+
+    async function downloadCertPDF(rec) {
+      if (!rec) return;
+      try {
+        toast('در حال ساخت فایل PDF گواهی‌نامه...', 'info');
+        const canvas = await drawCertificateCanvas(rec);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 297, 210);
+        pdf.save(`گواهی-عربی-هشتم-درس۶-${(rec.name || 'دانش-آموز').replace(/\s+/g, '-')}.pdf`);
+        toast('فایل PDF گواهی‌نامه با موفقیت دانلود شد! 📄', 'ok');
+      } catch (e) {
+        toast('خطا در ساخت PDF؛ گزینه دانلود PNG را امتحان کنید.', 'err');
+      }
+    }
+
+    async function previewCertPDF(rec) {
+      if (!rec) return;
+      try {
+        S.previewRecord = rec;
+        const canvas = await drawCertificateCanvas(rec);
+        document.getElementById('pdf-preview-img').src = canvas.toDataURL('image/png');
+        document.getElementById('pdf-preview-modal').classList.remove('hidden');
+      } catch (e) {
+        toast('خطا در نمایش پیش‌نمایش.', 'err');
+      }
+    }
+
+    async function openPdfNewTab(rec) {
+      if (!rec) return;
+      try {
+        const canvas = await drawCertificateCanvas(rec);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 297, 210);
+        window.open(URL.createObjectURL(pdf.output('blob')), '_blank');
+      } catch (e) {
+        toast('از دکمه دانلود مستقیم PDF استفاده کنید.', 'info');
+      }
+    }
+
+    async function downloadCertPNG(rec) {
+      if (!rec) return;
+      try {
+        const canvas = await drawCertificateCanvas(rec);
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `گواهی-عربی-هشتم-درس۶-${(rec.name || 'دانش-آموز').replace(/\s+/g, '-')}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('تصویر باکیفیت گواهی‌نامه (PNG) دانلود شد! 🖼️', 'ok');
+      } catch (e) { toast('خطا در دانلود تصویر.', 'err'); }
+    }
+
+    function exportCSV() {
+      const list = (window.CloudDB && window.CloudDB.records) ? window.CloudDB.records : [];
+      if (!list.length) { toast('هنوز نمره‌ای ثبت نشده است.', 'info'); return; }
+      const header = ['رتبه','نام و نام خانوادگی','کلاس','سفر و نور السماء (از ۲۰)','قواعد و تمرین (از ۳۰)','شهر بازی (از ۳۰)','آزمون جامع (از ۲۰)','امتیاز کل (از ۱۰۰)','سطح','کد رهگیری','تاریخ ثبت'];
+      const sorted = [...list].sort((a, b) => (b.total || 0) - (a.total || 0));
+      const rows = sorted.map((r, i) => [i + 1, r.name, r.className, r.t1, r.t2, r.games, r.exam, r.total, getLevel(r.total), r.trackCode || '', r.dateFa].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'نمرات-کلاس-عربی-هشتم-درس-۶.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('فایل اکسل (CSV) نمرات کلاس دانلود شد! 📊', 'ok');
+    }
+
+    // ================== ۶. داده‌های کامل درس ششم (ص ۷۱ تا ۸۴) با ساختار تصادفی‌سازی واقعی ==================
+    const RAW_DB = {
+      vocab: [
+        ['أَرْبَعُونَ، أَرْبَعِينَ','چهل','num40','gram'],
+        ['أَمَرَ / يَأْمُرُ','دستور داد / دستور می‌دهد','scale','gram'],
+        ['الْأُولَى','یکم، نخستین (مؤنث الْأَوَّل)','num1','travel'],
+        ['حُبُوبٌ مُسَكِّنَةٌ','قرص‌های مسکّن (مفرد: حَبّ)','pills','med'],
+        ['خَاتَم','انگشتر','ring','travel'],
+        ['سَافَرَ / يُسَافِرُ','سفر کرد / سفر می‌کند','plane','gram'],
+        ['شَرَاب','شربت، نوشیدنی','syrup','med'],
+        ['صُدَاع','سردرد','headache','med'],
+        ['ضَغْطُ الدَّمِ','فشار خون','bp','med'],
+        ['طَائِرَة','هواپیما','plane','travel'],
+        ['قَافِلَة','کاروان','caravan','travel'],
+        ['كُرَةُ الْمِنْضَدَةِ','تنیس روی میز','pingpong','travel'],
+        ['لِـ / لَـ','دارد، برای (لِهَذِهِ الْأُسْرَةِ: این خانواده دارد)','family','gram'],
+        ['لَا','حرف نفی مضارع','noSign','gram'],
+        ['مَا بِكَ؟ / مَا بِكِ؟','تو را چه می‌شود؟','askDoc','med'],
+        ['مَرَضُ السُّكَّرِ','بیماری قند','sugar','med'],
+        ['مَسَاء','شب، بعد از ظهر','night','travel'],
+        ['مُسْتَوْصَف (ج: مُسْتَوْصَفَات)','درمانگاه','clinic','med'],
+        ['مَعاً','با هم','together','gram'],
+        ['وَصْفَة','نسخه','rx','med'],
+        ['يَخْفَى','پنهان می‌ماند','hide','gram']
+      ],
+      familyChat: [
+        ['السَّيِّدُ فَتَّاحِيّ','r','أَيْنَ تَذْهَبُونَ يَا أَوْلَادِي؟','ای پسرانم کجا می‌روید؟'],
+        ['الْأَوْلَادُ','l','نَذْهَبُ لِزِيَارَةِ مَرْقَدِ الْإِمَامِ الْحُسَيْنِ (ع).','برای زیارت مرقد امام حسین (ع) می‌رویم.'],
+        ['السَّيِّدُ فَتَّاحِيّ','r','أَيْنَ تَذْهَبْنَ يَا بَنَاتِي؟','ای دخترانم کجا می‌روید؟'],
+        ['الْبَنَاتُ','l','نَذْهَبُ مَعَ إِخْوَتِنَا لِلزِّيَارَةِ.','با برادرانمان برای زیارت می‌رویم.'],
+        ['أَحَدُ الْأَوْلَادِ','l','أَيْنَ تَذْهَبَانِ يَا أَبِي وَ يَا أُمِّي؟','ای پدرم و ای مادرم کجا می‌روید؟'],
+        ['الْوَالِدُ','r','نَذْهَبُ إِلَى الْمُسْتَوْصَفِ. — مَنِ الْمَرِيضُ؟ أُمُّكُمْ تَشْعُرُ بِالصُّدَاعِ.','به درمانگاه می‌رویم. — بیمار کیست؟ مادرتان احساس سردرد می‌کند.']
+      ],
+      clinicChat: [
+        ['الطَّبِيبُ','r','مَا اسْمُ الْمَرِيضِ؟','نام بیمار چیست؟'],
+        ['السَّيِّدُ فَتَّاحِيّ','l','السَّيِّدَةُ فَاطِمَةُ.','خانم فاطمه.'],
+        ['الطَّبِيبُ','r','مَا بِكِ يَا سَيِّدَةُ فَاطِمَةُ؟','خانم فاطمه تو را چه می‌شود؟'],
+        ['السَّيِّدَةُ فَاطِمَةُ','l','أَشْعُرُ بِالصُّدَاعِ.','احساس سردرد می‌کنم.'],
+        ['الطَّبِيبُ','r','كَمْ عُمْرُكِ؟','عمرت (سنت) چند سال است؟'],
+        ['السَّيِّدَةُ فَاطِمَةُ','l','أَرْبَعُونَ سَنَةً.','چهل سال.'],
+        ['الطَّبِيبُ','r','أَ ضَغْطُ الدَّمِ عِنْدَكِ أَمْ مَرَضُ السُّكَّرِ؟','آیا فشار خون داری یا بیماری قند؟'],
+        ['السَّيِّدَةُ فَاطِمَةُ','l','أَشْعُرُ بِالصُّدَاعِ فَقَطْ.','فقط احساس سردرد می‌کنم.'],
+        ['الطَّبِيبُ','r','أَكْتُبُ لَكِ وَصْفَةً: الْحُبُوبَ الْمُسَكِّنَةَ وَ الشَّرَابَ.','برایت نسخه‌ای می‌نویسم: قرص‌های مسکّن و شربت.'],
+        ['السَّيِّدَةُ فَاطِمَةُ','l','كَيْفَ الِاسْتِفَادَةُ مِنْهَا؟','چگونه از آن‌ها استفاده کنم؟'],
+        ['الطَّبِيبُ','r','ثَلَاثَةُ حُبُوبٍ فِي كُلِّ يَوْمٍ: صَبَاحاً وَ ظُهْراً وَ مَسَاءً؛ وَ الشَّرَابُ مَرَّتَيْنِ فِي كُلِّ يَوْمٍ.','سه قرص در هر روز: صبح، ظهر و شب؛ و شربت دو بار در هر روز.']
+      ],
+      ex1: [
+        { q:'۱. مَا كَتَبَ الطَّبِيبُ لِلسَّيِّدَةِ فَاطِمَةَ حُبُوباً فِي الْوَصْفَةِ.', answer:'نادرست', exp:'نادرست؛ پزشک قرص مسکّن (الْحُبُوبَ الْمُسَكِّنَةَ) و شربت نوشت.' },
+        { q:'۲. سَافَرَتْ أُسْرَةُ السَّيِّدِ فَتَّاحِيّ إِلَى الْعِرَاقِ.', answer:'درست', exp:'درست؛ برای زیارت نجف، کربلا، کاظمین و سامرا سفر کردند.' },
+        { q:'۳. اَلسَّيِّدَةُ فَاطِمَةُ فِي سِنِّ السَّبْعِينَ.', answer:'نادرست', exp:'نادرست؛ او چهل ساله (أَرْبَعُونَ سَنَةً) است.' },
+        { q:'۴. هَذِهِ الْأُسْرَةُ مِنْ إِيرَانْشَهْرَ.', answer:'نادرست', exp:'نادرست؛ از کرمان (مِنْ كِرْمَانَ) هستند.' },
+        { q:'۵. اَلسَّيِّدُ فَتَّاحِيّ حَدَّادٌ.', answer:'نادرست', exp:'نادرست؛ آقای فتاحی کارمند (مُوَظَّفٌ) است.' }
+      ],
+      nurVerses: [
+        ['۱. ﴿لَا أَقُولُ لَكُمْ عِنْدِي خَزَائِنُ اللَّهِ وَ لَا أَعْلَمُ الْغَيْبَ﴾ (الأنعام: ۵۰)','به شما نمی‌گویم گنجینه‌های خدا نزد من است و غیب را نمی‌دانم.'],
+        ['۲. ﴿يَضْرِبُ اللَّهُ الْأَمْثَالَ لِلنَّاسِ وَ اللَّهُ بِكُلِّ شَيْءٍ عَلِيمٌ﴾ (النور: ۳۵)','خداوند مثل‌ها را برای مردم می‌زند و خدا به هر چیزی داناست.'],
+        ['۳. ﴿وَ اللَّهُ يَعْلَمُ وَ أَنْتُمْ لَا تَعْلَمُونَ﴾ (البقرة: ۲۱۶)','و خدا می‌داند و شما نمی‌دانید.']
+      ],
+      nurQuiz4: [
+        { q:'۱. «لَا أَقُولُ» و «لَا أَعْلَمُ» در آیه سوره انعام چه نوع فعلی هستند؟', answer:'مضارع منفی', options:['ماضی منفی','مضارع منفی','مستقبل'] },
+        { q:'۲. در آیه سوره نور ۳۵، فعل مضارع کدام است؟', answer:'يَضْرِبُ', options:['عَلِيمٌ','اَلْأَمْثَالَ','يَضْرِبُ'] },
+        { q:'۳. معنای «وَ أَنْتُمْ لَا تَعْلَمُونَ» (البقرة: ۲۱۶) چیست؟', answer:'و شما نمی‌دانید', options:['و شما ندانستید','و شما نمی‌دانید','و ما نمی‌دانیم'] },
+        { q:'۴. معنای «خَزَائِنُ اللَّهِ» در آیه اول چیست؟', answer:'گنجینه‌های خدا', options:['مثل‌های خدا','گنجینه‌های خدا','نام‌های خدا'] }
+      ],
+      m8Cards: [
+        ['iftarM','يَا رِجَالُ، مَاذَا تَأْكُلُونَ؟ — نَأْكُلُ طَعَامَ الْإِفْطَارِ.','ای مردان، چه می‌خورید؟ غذای افطار می‌خوریم.'],
+        ['martyr','هَلْ تَعْرِفُونَ هَذَا الْمُجَاهِدَ؟ — نَعَمْ؛ هُوَ الشَّهِيدُ مُوسَوِيٌّ.','آیا این مجاهد را می‌شناسید؟ (پاورقی: شهید سید کاظم موسوی، نویسنده کتاب‌های عربی)'],
+        ['iftarF','يَا نِسَاءُ، مَاذَا تَأْكُلْنَ؟ — نَأْكُلُ طَعَامَ الْإِفْطَارِ.','ای زنان، چه می‌خورید؟ غذای افطار می‌خوریم.'],
+        ['library','أَيْنَ تَقْرَأْنَ الْكِتَابَ؟ — نَقْرَأُهُ فِي الْمَكْتَبَةِ.','کجا کتاب می‌خوانید؟ آن را در کتابخانه می‌خوانیم.'],
+        ['twoBoys','أَيُّهَا الْوَلَدَانِ، مَاذَا تَفْعَلَانِ؟ — نَلْعَبُ مَعاً.','ای دو پسر، چه کار می‌کنید؟ با هم بازی می‌کنیم.'],
+        ['twoGirls','أَيَّتُهَا الْبِنْتَانِ، مَاذَا تَفْعَلَانِ؟ — نَرْجِعُ إِلَى بَيْتِنَا مَعاً.','ای دو دختر، چه کار می‌کنید؟ با هم به خانه‌مان برمی‌گردیم.'],
+        ['farmFam','أَيَّتُهَا الْأُسْرَةُ، مَاذَا تَعْمَلُونَ؟ — نَزْرَعُ فِي مَزْرَعَتِنَا.','ای خانواده، چه کار می‌کنید؟ (پاورقی: غلبه مذکر بر مؤنث در جمع مختلط)'],
+        ['kidsGrand','يَا طِفْلَانِ، إِلَى أَيْنَ تَذْهَبَانِ؟ — نَذْهَبُ إِلَى بَيْتِ جَدَّتِنَا.','ای دو کودک، به کجا می‌روید؟ به خانه مادربزرگمان می‌رویم.']
+      ],
+      labVerbs10: {
+        'فَرِحَ':['فْرَحُ','فْرَحْ','فَرِحَ','شاد می‌شو'],
+        'ذَهَبَ':['ذْهَبُ','ذْهَبْ','ذَهَبَ','می‌رو'],
+        'أَكَلَ':['أْكُلُ','أْكُلْ','أَكَلَ','می‌خور'],
+        'قَرَأَ':['قْرَأُ','قْرَأْ','قَرَأَ','می‌خوان'],
+        'عَمِلَ':['عْمَلُ','عْمَلْ','عَمِلَ','کار می‌کن'],
+        'لَعِبَ':['لْعَبُ','لْعَبْ','لَعِبَ','بازی می‌کن'],
+        'شَرِبَ':['شْرَبُ','شْرَبْ','شَرِبَ','می‌نوش'],
+        'كَتَبَ':['كْتُبُ','كْتُبْ','كَتَبَ','می‌نویس'],
+        'نَظَرَ':['نْظُرُ','نْظُرْ','نَظَرَ','نگاه می‌کن'],
+        'خَدَمَ':['خْدِمُ','خْدِمْ','خَدَمَ','خدمت می‌کن']
+      },
+      fanLimaza: [
+        { ar:'۱. لِمَاذَا تَنْظُرُ إِلَى الْبَعِيدِ؟ — لِأَنِّي أَبْحَثُ عَنْ هُدْهُدٍ.', answer:'چرا به دوردست نگاه می‌کنی؟ زیرا دنبال هدهدی می‌گردم.', options:['کجا نگاه می‌کنی؟','چرا به دوردست نگاه می‌کنی؟ زیرا دنبال هدهدی می‌گردم.','کی به دوردست نگاه کردی؟'] },
+        { ar:'۲. لِمَاذَا تَكْتُبَانِ خَارِجَ الْغُرْفَةِ؟ — لِأَنَّ الْجَوَّ لَطِيفٌ جِدّاً.', answer:'چرا بیرون اتاق می‌نویسید؟ زیرا هوا بسیار دلپذیر است.', options:['در اتاق چه می‌نویسید؟','چرا بیرون اتاق می‌نویسید؟ زیرا هوا بسیار دلپذیر است.','هوا سرد است.'] },
+        { ar:'۳. لِمَاذَا أَنْتُمْ مَسْرُورُونَ؟ — لِأَنَّنَا نَاجِحُونَ فِي الْمُسَابَقَةِ.', answer:'چرا شما خوشحالید؟ زیرا ما در مسابقه موفقیم.', options:['کجا می‌روید؟ به مسابقه می‌رویم.','آیا شما موفقید؟','چرا شما خوشحالید؟ زیرا ما در مسابقه موفقیم.'] },
+        { ar:'۴. لِمَاذَا ذَهَبْتِ إِلَى السُّوقِ؟ — ذَهَبْتُ لِشِرَاءِ خَاتَمٍ ذَهَبِيٍّ.', answer:'چرا به بازار رفتی؟ برای خرید انگشتر طلایی رفتم.', options:['آیا انگشتر طلایی داری؟','چرا به بازار رفتی؟ برای خرید انگشتر طلایی رفتم.','از بازار برگشتم.'] }
+      ],
+      fanNeg: [
+        { ar:'۱. ﴿وَ مَا يَخْفَى عَلَى اللَّهِ مِنْ شَيْءٍ فِي الْأَرْضِ وَ لَا فِي السَّمَاءِ﴾ (إبراهيم: ۳۸)', answer:'و هیچ چیزی در زمین و نه در آسمان بر خدا پنهان نمی‌ماند.', options:['و همه چیز پنهان ماند.','و هیچ چیزی در زمین و نه در آسمان بر خدا پنهان نمی‌ماند.','خدا همه چیز را آفرید.'] },
+        { ar:'۲. لِمَاذَا لَا تَكْتُبِينَ وَاجِبَاتِكِ؟', answer:'چرا تکالیفت را نمی‌نویسی؟', options:['چرا تکالیفت را ننوشتی؟','چرا تکالیفت را نمی‌نویسی؟','تکالیفت را بنویس.'] },
+        { ar:'۳. أَنْتَ لَا تَظْلِمُ النَّاسَ.', answer:'تو به مردم ستم نمی‌کنی.', options:['تو به مردم ستم نکردی.','او به مردم ستم نمی‌کند.','تو به مردم ستم نمی‌کنی.'] }
+      ],
+      ex2: [
+        { k:'mountain', ar:'أَيْنَ تَذْهَبُونَ؟ — نَذْهَبُ إِلَى الْجَبَلِ.', answer:'کجا می‌روید؟ به کوه می‌رویم.', options:['کجا رفتید؟ به رودخانه رفتیم.','کجا می‌روید؟ به کوه می‌رویم.','به کتابخانه می‌رویم.'] },
+        { k:'pingpong', ar:'مَاذَا تَلْعَبْنَ؟ — نَلْعَبُ كُرَةَ الْمِنْضَدَةِ.', answer:'چه بازی می‌کنید؟ تنیس روی میز بازی می‌کنیم.', options:['فوتبال بازی می‌کنیم.','چه بازی کردید؟','چه بازی می‌کنید؟ تنیس روی میز بازی می‌کنیم.'] },
+        { k:'library', ar:'يَا بِنْتَانِ، مَاذَا تَفْعَلَانِ؟ — نَأْخُذُ كِتَابَيْنِ مِنَ الْمَكْتَبَةِ.', answer:'ای دو دختر چه می‌کنید؟ دو کتاب از کتابخانه برمی‌داریم.', options:['دو کتاب می‌نویسیم.','ای دو دختر چه می‌کنید؟ دو کتاب از کتابخانه برمی‌داریم.','از کتابخانه خارج شدیم.'] },
+        { k:'river', ar:'يَا وَلَدَانِ، إِلَى أَيْنَ سَتَذْهَبَانِ؟ — سَنَذْهَبُ إِلَى النَّهْرِ بَعْدَ دَقَائِقَ.', answer:'ای دو پسر کجا خواهید رفت؟ چند دقیقه دیگر به رودخانه خواهیم رفت.', options:['به کوه رفتیم.','الان کنار رودخانه‌ایم.','ای دو پسر کجا خواهید رفت؟ چند دقیقه دیگر به رودخانه خواهیم رفت.'] }
+      ],
+      ex3Hunter: [
+        { tokens:['۱.','﴿إِنَّ','اللَّهَ','يَأْمُرُ','بِالْعَدْلِ','وَ','الْإِحْسَانِ﴾','(النحل: ۹۰)'], hit:3, fa:'همانا خداوند به عدل و نیکی فرمان می‌دهد.' },
+        { tokens:['۲.','﴿أَ','فَرَأَيْتُمُ','الْمَاءَ','الَّذِي','تَشْرَبُونَ﴾','(الواقعة: ۶۸)'], hit:5, fa:'آیا آبی را که می‌نوشید دیدید؟' },
+        { tokens:['۳.','﴿أَ','أَنْتُمْ','تَخْلُقُونَهُ','أَمْ','نَحْنُ','الْخَالِقُونَ﴾','(الواقعة: ۵۹)'], hit:2, fa:'آیا شما آن را می‌آفرینید یا ما آفریننده‌ایم؟' },
+        { tokens:['۴.','أَيُّهَا','الْفَلَّاحُونَ،','أَ','لَا','تَجْمَعُونَ','الْفَوَاكِهَ','لِلْبَيْعِ؟'], hit:5, fa:'ای کشاورزان، آیا میوه‌ها را برای فروش جمع نمی‌کنید؟' },
+        { tokens:['۵.','يَا','زَمِيلَاتِي،','إِلَى','أَيْنَ','تَذْهَبْنَ','بَعْدَ','أُسْبُوعَيْنِ؟'], hit:5, fa:'ای هم‌کلاسی‌هایم، دو هفته دیگر به کجا می‌روید؟' }
+      ],
+      ex4: [
+        { ar:'تَكْذِبَانِ (دروغ می‌گویید) ← لَا تَكْذِبَانِ', answer:'دروغ نمی‌گویید', options:['دروغ نگفتید','دروغ نمی‌گویید','دروغ نمی‌گویند'] },
+        { ar:'مَا نَدِمْتُ (پشیمان نشدم) ← لَا أَنْدَمُ', answer:'پشیمان نمی‌شوم', options:['پشیمان می‌شوم','پشیمان نشدم','پشیمان نمی‌شوم'] },
+        { ar:'مَا حَزِنْتَ (غمگین نشدی) ← لَا تَحْزَنُ', answer:'غمگین نمی‌شوی', options:['غمگین می‌شوی','غمگین نمی‌شوی','غمگین نشدیم'] },
+        { ar:'شَرَحْتُنَّ (شرح دادید) ← مَا شَرَحْتُنَّ', answer:'شرح ندادید', options:['شرح نمی‌دهید','شرح ندادید','شرح دادیم'] },
+        { ar:'تَخْدِمُونَ (خدمت می‌کنید) ← لَا تَخْدِمُونَ', answer:'خدمت نمی‌کنید', options:['خدمت نکردید','خدمت نمی‌کنند','خدمت نمی‌کنید'] },
+        { ar:'رَحِمْتُمَا (رحم کردید) ← تَرْحَمَانِ', answer:'رحم می‌کنید (شما دو نفر)', options:['رحم نکردید','رحم می‌کنید (شما دو نفر)','رحم می‌کنیم'] },
+        { ar:'عَمِلْنَا (کار کردیم) ← سَوْفَ نَعْمَلُ', answer:'کار خواهیم کرد', options:['کار می‌کنیم','کار خواهیم کرد','کار کردید'] },
+        { ar:'فَرِحْتِ (شاد شدی) ← تَفْرَحِينَ', answer:'شاد می‌شوی (مؤنث)', options:['شاد نشدی','شاد می‌شوم','شاد می‌شوی (مؤنث)'] }
+      ],
+      ex5: [
+        { q:'۱. أَ أَنْتُمْ ........... مَلَابِسَكُمْ أَمْسِ؟', answer:'غَسَلْتُمْ', options:['تَغْسِلِينَ','غَسَلْتُمْ'], exp:'أَنْتُمْ + أَمْسِ (دیروز) ← غَسَلْتُمْ.' },
+        { q:'۲. أَيَّتُهَا الْبِنْتَانِ، هَلْ ........... الطَّعَامَ؟', answer:'تَطْبُخَانِ', options:['طَبَخْتَ','تَطْبُخَانِ'], exp:'أَيَّتُهَا الْبِنْتَانِ (مثنی مخاطب) ← تَطْبُخَانِ.' },
+        { q:'۳. مَاذَا تَفْعَلُ؟ — ........... عَنْ مِفْتَاحِ الْغُرْفَةِ.', answer:'أَبْحَثُ', options:['نَبْحَثُ','أَبْحَثُ'], exp:'پاسخ مفرد (تَفْعَلُ) با أَنَا (أَبْحَثُ) است.' },
+        { q:'۴. أَ تَفْهَمْنَ الدَّرْسَ؟ — نَعَمْ؛ ...........، الدَّرْسُ سَهْلٌ.', answer:'نَفْهَمُ', options:['تَفْهَمْنَ','نَفْهَمُ'], exp:'پاسخ جمع مخاطب با نَحْنُ (نَفْهَمُ) است.' },
+        { q:'۵. أَيْنَ تَذْهَبُونَ؟ — ........... إِلَى مُنَظَّمَةِ الْحَجِّ وَ الزِّيَارَةِ.', answer:'نَذْهَبُ', options:['أَذْهَبُ','نَذْهَبُ'], exp:'پاسخ تَذْهَبُونَ (شما) با نَذْهَبُ (ما) است.' }
+      ],
+      ex6Conv: [
+        { qM:'۱. كَمْ مَرَّةً سَافَرْتَ إِلَى كَرْبَلَاءَ؟', qF:'۱. كَمْ مَرَّةً سَافَرْتِ إِلَى كَرْبَلَاءَ؟', answer:'مَرَّتَيْنِ / مَرَّةً وَاحِدَةً', options:['فِي الْمُسْتَوْصَفِ','مَرَّتَيْنِ / مَرَّةً وَاحِدَةً','نَعَمْ، بِالتَّأْكِيدِ'] },
+        { qM:'۲. لِمَاذَا تَذْهَبُ إِلَى مَكَّةَ؟', qF:'۲. لِمَاذَا تَذْهَبِينَ إِلَى مَكَّةَ؟', answer:'لِزِيَارَةِ بَيْتِ اللَّهِ', options:['بِالْحَافِلَةِ','أَرْبَعُونَ سَنَةً','لِزِيَارَةِ بَيْتِ اللَّهِ'] },
+        { qM:'۳. هَلْ تَعْرِفُ اللُّغَةَ الْعَرَبِيَّةَ؟', qF:'۳. هَلْ تَعْرِفِينَ اللُّغَةَ الْعَرَبِيَّةَ؟', answer:'نَعَمْ؛ أَعْرِفُهَا', options:['نَعَمْ؛ أَعْرِفُهَا','خَمْسَةُ أَفْرَادٍ','إِلَى كَرْبَلَاءَ'] },
+        { qM:'۴. كَمْ عَدَدُ أَفْرَادِ أُسْرَتِكَ؟', qF:'۴. كَمْ عَدَدُ أَفْرَادِ أُسْرَتِكِ؟', answer:'خَمْسَةُ أَفْرَادٍ', options:['لِزِيَارَةِ بَيْتِ اللَّهِ','خَمْسَةُ أَفْرَادٍ','كُتُبِي وَ دَفَاتِرِي'] },
+        { qM:'۵. مَاذَا فِي حَقِيبَتِكَ؟', qF:'۵. مَاذَا فِي حَقِيبَتِكِ؟', answer:'كُتُبِي وَ دَفَاتِرِي', options:['مَرَّتَيْنِ','فِي الْمُسْتَوْصَفِ','كُتُبِي وَ دَفَاتِرِي'] }
+      ],
+      hw12: [
+        { k:'drinkBoys', cap:'پسرها در حال نوشیدن', answer:'۱. مَاذَا تَشْرَبُونَ يَا أَوْلَادُ؟', options:['۵. أَيُّهَا الْأَوْلَادُ، لِمَاذَا حَزِنْتُمْ؟','۱. مَاذَا تَشْرَبُونَ يَا أَوْلَادُ؟','۴. جَمَعْتُمْ كُتُبَ الْمَكْتَبَةِ.'] },
+        { k:'thankMom', cap:'تشکر از مادر', answer:'۲. إِنَّكُمْ شَكَرْتُمْ وَالِدَتَكُمْ.', options:['۹. أَنْتُنَّ سَأَلْتُنَّ مُعَلِّمَتَكُنَّ.','۲. إِنَّكُمْ شَكَرْتُمْ وَالِدَتَكُمْ.','۷. مَاذَا رَأَيْتُنَّ فِي الْبُسْتَانِ؟'] },
+        { k:'cross2', cap:'دو نفر در حال عبور از خیابان', answer:'۳. أَنْتُمَا تَعْبُرَانِ الشَّارِعَ.', options:['۸. إِنَّكُمَا نَجَحْتُمَا فِي الرِّيَاضَةِ.','۱۱. أَنْتَ تَقْذِفُ كُرَةً.','۳. أَنْتُمَا تَعْبُرَانِ الشَّارِعَ.'] },
+        { k:'library', cap:'جمع کردن کتاب‌های کتابخانه', answer:'۴. جَمَعْتُمْ كُتُبَ الْمَكْتَبَةِ.', options:['۶. مَاذَا كَتَمْتُمْ تَحْتَ الْأَرْضِ؟','۴. جَمَعْتُمْ كُتُبَ الْمَكْتَبَةِ.','۱۰. أَنَا أَعْرِفُ هَذَا الْعَالِمَ.'] },
+        { k:'sadBoys', cap:'پسرهای غمگین', answer:'۵. أَيُّهَا الْأَوْلَادُ، لِمَاذَا حَزِنْتُمْ؟', options:['۱. مَاذَا تَشْرَبُونَ يَا أَوْلَادُ؟','۵. أَيُّهَا الْأَوْلَادُ، لِمَاذَا حَزِنْتُمْ؟','۲. إِنَّكُمْ شَكَرْتُمْ وَالِدَتَكُمْ.'] },
+        { k:'digHole', cap:'پنهان کردن زیر زمین', answer:'۶. مَاذَا كَتَمْتُمْ تَحْتَ الْأَرْضِ؟', options:['۴. جَمَعْتُمْ كُتُبَ الْمَكْتَبَةِ.','۶. مَاذَا كَتَمْتُمْ تَحْتَ الْأَرْضِ؟','۱۲. هِيَ تَكْتُبُ وَاجِبَهَا.'] },
+        { k:'gardenGirls', cap:'دخترها در باغ', answer:'۷. مَاذَا رَأَيْتُنَّ فِي الْبُسْتَانِ؟', options:['۱۲. هِيَ تَكْتُبُ وَاجِبَهَا.','۹. أَنْتُنَّ سَأَلْتُنَّ مُعَلِّمَتَكُنَّ.','۷. مَاذَا رَأَيْتُنَّ فِي الْبُسْتَانِ؟'] },
+        { k:'win2', cap:'موفقیت دو نفر در ورزش', answer:'۸. إِنَّكُمَا نَجَحْتُمَا فِي الرِّيَاضَةِ.', options:['۳. أَنْتُمَا تَعْبُرَانِ الشَّارِعَ.','۸. إِنَّكُمَا نَجَحْتُمَا فِي الرِّيَاضَةِ.','۱۱. أَنْتَ تَقْذِفُ كُرَةً.'] },
+        { k:'askTeacher', cap:'پرسش دخترها از معلم', answer:'۹. أَنْتُنَّ سَأَلْتُنَّ مُعَلِّمَتَكُنَّ.', options:['۷. مَاذَا رَأَيْتُنَّ فِي الْبُسْتَانِ؟','۲. إِنَّكُمْ شَكَرْتُمْ وَالِدَتَكُمْ.','۹. أَنْتُنَّ سَأَلْتُنَّ مُعَلِّمَتَكُنَّ.'] },
+        { k:'scholar', cap:'شناختن این دانشمند', answer:'۱۰. أَنَا أَعْرِفُ هَذَا الْعَالِمَ.', options:['۱۱. أَنْتَ تَقْذِفُ كُرَةً.','۱۰. أَنَا أَعْرِفُ هَذَا الْعَالِمَ.','۱۲. هِيَ تَكْتُبُ وَاجِبَهَا.'] },
+        { k:'throwBall', cap:'پرتاب کردن توپ', answer:'۱۱. أَنْتَ تَقْذِفُ كُرَةً.', options:['۱۰. أَنَا أَعْرِفُ هَذَا الْعَالِمَ.','۳. أَنْتُمَا تَعْبُرَانِ الشَّارِعَ.','۱۱. أَنْتَ تَقْذِفُ كُرَةً.'] },
+        { k:'writeGirl', cap:'دختر در حال نوشتن تکلیف', answer:'۱۲. هِيَ تَكْتُبُ وَاجِبَهَا.', options:['۷. مَاذَا رَأَيْتُنَّ فِي الْبُسْتَانِ؟','۱۲. هِيَ تَكْتُبُ وَاجِبَهَا.','۶. مَاذَا كَتَمْتُمْ تَحْتَ الْأَرْضِ؟'] }
+      ],
+
+      // ۶ مرحله شهر بازی (همه با answer و options برای shuffleArray)
+      g1Clinic: [
+        { k:'headache', ar:'مَا بِكِ؟ — أَشْعُرُ بِالصُّدَاعِ.', answer:'سردرد دارم', options:['بیماری قند دارم','سردرد دارم','فشار خون دارم'] },
+        { k:'bp', ar:'أَ ضَغْطُ الدَّمِ عِنْدَكِ؟', answer:'فشار خون', options:['سردرد','فشار خون','نسخه پزشک'] },
+        { k:'sugar', ar:'أَمْ مَرَضُ السُّكَّرِ؟', answer:'بیماری قند', options:['شربت','قرص مسکن','بیماری قند'] },
+        { k:'pills', ar:'ثَلَاثَةُ حُبُوبٍ: صَبَاحاً وَ ظُهْراً وَ مَسَاءً.', answer:'۳ قرص مسکّن در روز', options:['۲ بار شربت','۳ قرص مسکّن در روز','۱ قرص شب‌ها'] },
+        { k:'syrup', ar:'وَ الشَّرَابُ مَرَّتَيْنِ فِي كُلِّ يَوْمٍ.', answer:'شربت ۲ بار در روز', options:['قرص ۳ بار در روز','شربت ۲ بار در روز','به درمانگاه می‌رویم'] },
+        { k:'rx', ar:'أَكْتُبُ لَكِ وَصْفَةً.', answer:'برایت نسخه‌ای می‌نویسم', options:['به درمانگاه می‌رویم','چند سالت است؟','برایت نسخه‌ای می‌نویسم'] }
+      ],
+      g2Train: [
+        { q:'يَا أَوْلَادِي، أَيْنَ ...؟', answer:'تَذْهَبُونَ', options:['تَذْهَبْنَ','تَذْهَبُونَ','تَذْهَبَانِ'] },
+        { q:'يَا بَنَاتِي، أَيْنَ ...؟', answer:'تَذْهَبْنَ', options:['تَذْهَبُونَ','تَذْهَبَانِ','تَذْهَبْنَ'] },
+        { q:'يَا أَبِي وَ يَا أُمِّي، أَيْنَ ...؟', answer:'تَذْهَبَانِ', options:['تَذْهَبَانِ','تَذْهَبُونَ','تَذْهَبْنَ'] },
+        { q:'أَيَّتُهَا الْأُسْرَةُ، مَاذَا ...؟', answer:'تَعْمَلُونَ', options:['تَعْمَلْنَ','تَعْمَلَانِ','تَعْمَلُونَ'] },
+        { q:'أَيُّهَا الْوَلَدَانِ، مَاذَا ...؟', answer:'تَفْعَلَانِ', options:['تَفْعَلُونَ','تَفْعَلَانِ','تَفْعَلْنَ'] },
+        { q:'يَا نِسَاءُ، مَاذَا ...؟', answer:'تَأْكُلْنَ', options:['تَأْكُلُونَ','تَأْكُلَانِ','تَأْكُلْنَ'] },
+        { q:'أَيَّتُهَا الْبِنْتَانِ، هَلْ ...؟', answer:'تَطْبُخَانِ', options:['تَطْبُخُونَ','تَطْبُخَانِ','تَطْبُخْنَ'] },
+        { q:'نَحْنُ ... لِزِيَارَةِ الْإِمَامِ الْحُسَيْنِ (ع).', answer:'نَذْهَبُ', options:['تَذْهَبُونَ','نَذْهَبُ','أَذْهَبُ'] }
+      ],
+      g3Neg: [
+        { ar:'لَا تَكْذِبَانِ', answer:'مضارع منفی (دروغ نمی‌گویید)', options:['ماضی منفی','مضارع منفی (دروغ نمی‌گویید)'] },
+        { ar:'مَا شَرَحْتُنَّ', answer:'ماضی منفی (شرح ندادید)', options:['مضارع منفی','ماضی منفی (شرح ندادید)'] },
+        { ar:'لِمَاذَا أَنْتُمْ مَسْرُورُونَ؟', answer:'لِأَنَّنَا نَاجِحُونَ', options:['مِنْ كِرْمَانَ','لِأَنَّنَا نَاجِحُونَ'] },
+        { ar:'لِمَاذَا ذَهَبْتِ إِلَى السُّوقِ؟', answer:'لِشِرَاءِ خَاتَمٍ', options:['أَرْبَعُونَ سَنَةً','لِشِرَاءِ خَاتَمٍ'] },
+        { ar:'وَ مَا يَخْفَى عَلَى اللَّهِ', answer:'مضارع منفی با مَا', options:['ماضی مثبت','مضارع منفی با مَا'] },
+        { ar:'أَنْتَ لَا تَظْلِمُ النَّاسَ', answer:'مضارع منفی با لَا', options:['ماضی منفی','مضارع منفی با لَا'] },
+        { ar:'مَا نَدِمْتُ', answer:'ماضی منفی (پشیمان نشدم)', options:['مضارع منفی','ماضی منفی (پشیمان نشدم)'] },
+        { ar:'وَ أَنْتُمْ لَا تَعْلَمُونَ', answer:'مضارع منفی (نمی‌دانید)', options:['ماضی منفی','مضارع منفی (نمی‌دانید)'] }
+      ],
+      g4Mem: [
+        { id: 0, w: 'طَائِرَة', fa: 'هواپیما', k: 'plane' }, { id: 1, w: 'مُسْتَوْصَف', fa: 'درمانگاه', k: 'clinic' },
+        { id: 2, w: 'وَصْفَة', fa: 'نسخه', k: 'rx' }, { id: 3, w: 'خَاتَم', fa: 'انگشتر', k: 'ring' },
+        { id: 4, w: 'شَرَاب', fa: 'شربت', k: 'syrup' }, { id: 5, w: 'صُدَاع', fa: 'سردرد', k: 'headache' },
+        { id: 6, w: 'قَافِلَة', fa: 'کاروان', k: 'caravan' }, { id: 7, w: 'كُرَةُ الْمِنْضَدَةِ', fa: 'تنیس روی میز', k: 'pingpong' }
+      ],
+      g5Map: [
+        { st:'ایستگاه ۱: کرمان', q:'خانواده آقای فتاحی از کدام شهر سفر را آغاز کردند؟', answer:'كِرْمَان', options:['إِيرَانْشَهْر','كِرْمَان','شِيرَاز'] },
+        { st:'ایستگاه ۲: نجف اشرف', q:'بار اول (فِي الْمَرَّةِ الْأُولَى) با چه وسیله‌ای سفر کردند؟', answer:'بِالطَّائِرَةِ (با هواپیما)', options:['بِالْحَافِلَةِ','بِالطَّائِرَةِ (با هواپیما)','بِالسَّفِينَةِ'] },
+        { st:'ایستگاه ۳: کربلا', q:'پسران و دختران برای زیارت مرقد کدام امام رفتند؟', answer:'الْإِمَامِ الْحُسَيْنِ (ع)', options:['الْإِمَامِ الرِّضَا (ع)','الْإِمَامِ الْحُسَيْنِ (ع)','اَلْمُسْتَوْصَف'] },
+        { st:'ایستگاه ۴: کاظمین', q:'بار دوم (فِي الْمَرَّةِ الثَّانِيَةِ) با چه وسیله‌ای سفر کردند؟', answer:'بِالْحَافِلَةِ (با اتوبوس)', options:['بِالطَّائِرَةِ','بِالْحَافِلَةِ (با اتوبوس)','بِالسَّيَّارَةِ'] },
+        { st:'ایستگاه ۵: سامرا', q:'شغل آقای فتاحی و همسرش به ترتیب چیست؟', answer:'مُوَظَّف وَ مُمَرِّضَة', options:['حَدَّاد وَ طَبَّاخَة','مُوَظَّف وَ مُمَرِّضَة','نَجَّار وَ مُدَرِّسَة'] },
+        { st:'ایستگاه ۶: بازگشت', q:'تعداد فرزندان خانواده فتاحی چند نفر است؟', answer:'سِتَّةُ أَوْلَادٍ (۶ نفر)', options:['ثَلَاثَةُ أَوْلَادٍ','أَرْبَعَةُ أَوْلَادٍ','سِتَّةُ أَوْلَادٍ (۶ نفر)'] }
+      ],
+      g6Puzzles: [
+        { fa:'همانا خداوند به عدل و نیکی فرمان می‌دهد.', words:['إِنَّ','اللَّهَ','يَأْمُرُ','بِالْعَدْلِ','وَ','الْإِحْسَانِ'] },
+        { fa:'و خدا می‌داند و شما نمی‌دانید.', words:['وَ','اللَّهُ','يَعْلَمُ','وَ','أَنْتُمْ','لَا','تَعْلَمُونَ'] },
+        { fa:'به شما نمی‌گویم گنجینه‌های خدا نزد من است.', words:['لَا','أَقُولُ','لَكُمْ','عِنْدِي','خَزَائِنُ','اللَّهِ'] },
+        { fa:'برای زیارت مرقد امام حسین (ع) می‌رویم.', words:['نَذْهَبُ','لِزِيَارَةِ','مَرْقَدِ','الْإِمَامِ','الْحُسَيْنِ'] },
+        { fa:'فقط احساس سردرد می‌کنم.', words:['أَشْعُرُ','بِالصُّدَاعِ','فَقَطْ'] },
+        { fa:'تو به مردم ستم نمی‌کنی.', words:['أَنْتَ','لَا','تَظْلِمُ','النَّاسَ'] }
+      ],
+
+      // آزمون جامع ۲۰ سؤالی درس ششم
+      exam: [
+        { q:'۱. معنای واژهٔ «مُسْتَوْصَف» و «وَصْفَة» به ترتیب چیست؟', answer:'درمانگاه / نسخه', options:['کاروان / هواپیما','درمانگاه / نسخه','شربت / سردرد','انگشتر / شب'], exp:'مُسْتَوْصَف: درمانگاه | وَصْفَة: نسخه.' },
+        { q:'۲. معنای «ضَغْطُ الدَّمِ» و «مَرَضُ السُّكَّرِ» چیست؟', answer:'فشار خون / بیماری قند', options:['سردرد / قرص مسکن','شربت / نسخه','فشار خون / بیماری قند','تنیس روی میز / کاروان'], exp:'ضَغْطُ الدَّمِ: فشار خون | مَرَضُ السُّكَّرِ: بیماری قند.' },
+        { q:'۳. معنای «مَا بِكِ؟» در گفت‌وگوی درمانگاه چیست؟', answer:'تو را چه می‌شود؟', options:['اسمت چیست؟','کجا می‌روی؟','چند سالت است؟','تو را چه می‌شود؟'], exp:'مَا بِكَ / مَا بِكِ یعنی تو را چه می‌شود؟' },
+        { q:'۴. معنای «لِهَذِهِ الْأُسْرَةِ سِتَّةُ أَوْلَادٍ» چیست؟', answer:'این خانواده شش فرزند دارد', options:['این خانواده به سفر رفت','این خانواده شش فرزند دارد','این خانواده در کرمان است','این خانواده چهار فرزند دارد'], exp:'حرف «لِـ» در ابتدای جمله گاهی به معنای «دارد» است.' },
+        { q:'۵. خانواده آقای فتاحی در بار اول با چه وسیله‌ای به عراق سفر کردند؟', answer:'بِالطَّائِرَةِ (با هواپیما)', options:['بِالْحَافِلَةِ (با اتوبوس)','بِالسَّفِينَةِ','بِالطَّائِرَةِ (با هواپیما)','بِالسَّيَّارَةِ'], exp:'فِي الْمَرَّةِ الْأُولَى بِالطَّائِرَةِ وَ فِي الْمَرَّةِ الثَّانِيَةِ بِالْحَافِلَةِ.' },
+        { q:'۶. خانم فاطمه چند ساله بود و چه مشکلی داشت؟', answer:'چهل ساله — سردرد', options:['هفتاد ساله — فشار خون','چهل ساله — بیماری قند','چهل ساله — سردرد','پنجاه ساله — سردرد'], exp:'أَرْبَعُونَ سَنَةً — أَشْعُرُ بِالصُّدَاعِ فَقَطْ.' },
+        { q:'۷. پزشک درباره نحوه مصرف قرص‌های مسکّن چه دستوری داد؟', answer:'سه قرص در روز: صبح، ظهر و شب', options:['دو قرص در روز','یک قرص در شب','سه بار شربت','سه قرص در روز: صبح، ظهر و شب'], exp:'ثَلَاثَةُ حُبُوبٍ فِي كُلِّ يَوْمٍ: صَبَاحاً وَ ظُهْراً وَ مَسَاءً.' },
+        { q:'۸. کدام فعل برای خطاب به «يَا نِسَاءُ» (جمع مؤنث مخاطب) درست است؟', answer:'تَأْكُلْنَ', options:['تَأْكُلُونَ','تَأْكُلْنَ','تَأْكُلَانِ','تَأْكُلِينَ'], exp:'أَنْتُنَّ تَفْعَلْنَ ← يَا نِسَاءُ، مَاذَا تَأْكُلْنَ؟' },
+        { q:'۹. کدام فعل برای خطاب به «أَيَّتُهَا الْبِنْتَانِ» (مثنی مخاطب) درست است؟', answer:'تَطْبُخَانِ', options:['تَطْبُخْنَ','تَطْبُخُونَ','طَبَخْتَ','تَطْبُخَانِ'], exp:'أَنْتُمَا تَفْعَلَانِ برای مثنی مذکر و مؤنث مشترک است.' },
+        { q:'۱۰. در جمله «أَيَّتُهَا الْأُسْرَةُ، مَاذَا تَعْمَلُونَ؟» چرا فعل مذکر (تَعْمَلُونَ) آمده است؟', answer:'چون در خانواده مذکر و مؤنث با هم هستند (غلبه مذکر)', options:['چون فقط پسران هستند','چون در خانواده مذکر و مؤنث با هم هستند (غلبه مذکر)','چون زمان گذشته است','چون مفرد است'], exp:'نکته پاورقی ص ۷۶: در جمع مختلط مذکر و مؤنث، فعل مذکر می‌آید.' },
+        { q:'۱۱. برای پاسخ به کلمه پرسشی «لِمَاذَا» معمولاً از کدام کلمات استفاده می‌شود؟', answer:'لِأَنَّ (برای اینکه) یا لِـ (برای)', options:['مَا یا لَا','أَمْسِ یا غَداً','لِأَنَّ (برای اینکه) یا لِـ (برای)','هَلْ یا أَ'], exp:'فن ترجمه ۱ ص ۷۸.' },
+        { q:'۱۲. معنای «ذَهَبْتُ لِشِرَاءِ خَاتَمٍ ذَهَبِيٍّ» چیست؟', answer:'برای خرید انگشتری طلایی رفتم', options:['انگشتری طلایی دارم','به بازار نرفتم','برای زیارت رفتم','برای خرید انگشتری طلایی رفتم'], exp:'خَاتَم: انگشتر | لِشِرَاءِ: برای خرید.' },
+        { q:'۱۳. حرف «لَا» بر سر فعل مضارع چه نقشی دارد؟', answer:'فعل مضارع را منفی می‌کند', options:['فعل ماضی را منفی می‌کند','فعل مضارع را منفی می‌کند','زمان را آینده می‌کند','فعل را پرسشی می‌کند'], exp:'مانند أَنَا لَا أَكْذِبُ (من دروغ نمی‌گویم).' },
+        { q:'۱۴. معنای «وَ مَا يَخْفَى عَلَى اللَّهِ مِنْ شَيْءٍ» چیست؟', answer:'و هیچ چیزی بر خدا پنهان نمی‌ماند', options:['و خدا همه چیز را آفرید','و شما نمی‌دانید','و هیچ چیزی بر خدا پنهان نمی‌ماند','و خدا فرمان می‌دهد'], exp:'يَخْفَى: پنهان می‌ماند | «مَا» اینجا مضارع را منفی کرده است.' },
+        { q:'۱۵. ترجمهٔ «إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَ الْإِحْسَانِ» چیست؟', answer:'همانا خداوند به عدل و نیکی فرمان می‌دهد', options:['خداوند مثل‌ها را می‌زند','خداوند می‌داند و شما نمی‌دانید','ما به خانه خدا می‌رویم','همانا خداوند به عدل و نیکی فرمان می‌دهد'], exp:'يَأْمُرُ: دستور می‌دهد / فرمان می‌دهد.' },
+        { q:'۱۶. معنای «لَا أَنْدَمُ» و «مَا شَرَحْتُنَّ» به ترتیب چیست؟', answer:'پشیمان نمی‌شوم / شرح ندادید', options:['پشیمان نشدم / شرح نمی‌دهید','پشیمان نمی‌شوم / شرح ندادید','غمگین نمی‌شوی / خدمت نمی‌کنید','شاد می‌شوی / کار خواهیم کرد'], exp:'تمرین ۴ ص ۸۱.' },
+        { q:'۱۷. کدام گزینه برای «أَ تَفْهَمْنَ الدَّرْسَ؟ — نَعَمْ؛ ...........» درست است؟', answer:'نَفْهَمُ', options:['تَفْهَمْنَ','أَفْهَمُ','نَفْهَمُ','تَفْهَمُونَ'], exp:'در پاسخ «آیا شما می‌فهمید؟» می‌گوییم «بله، ما می‌فهمیم: نَفْهَمُ».' },
+        { q:'۱۸. کدام گزینه برای «أَ أَنْتُمْ ........... مَلَابِسَكُمْ أَمْسِ؟» درست است؟', answer:'غَسَلْتُمْ', options:['تَغْسِلِينَ','تَغْسِلُونَ','غَسَلْنَا','غَسَلْتُمْ'], exp:'أَمْسِ نشانه گذشته (ماضی) و أَنْتُمْ جمع مذکر مخاطب است ← غَسَلْتُمْ.' },
+        { q:'۱۹. معنای «كُرَةُ الْمِنْضَدَةِ» چیست؟', answer:'تنیس روی میز', options:['فوتبال','تنیس روی میز','کاروان','درمانگاه'], exp:'نَلْعَبُ كُرَةَ الْمِنْضَدَةِ: تنیس روی میز بازی می‌کنیم.' },
+        { q:'۲۰. معنای «إِنَّكُمَا نَجَحْتُمَا فِي الرِّيَاضَةِ» (تمرین خانه ص ۸۴) چیست؟', answer:'همانا شما دو نفر در ورزش موفق شدید', options:['شما دو نفر از خیابان عبور می‌کنید','شما از مادرتان تشکر کردید','همانا شما دو نفر در ورزش موفق شدید','او تکلیفش را می‌نویسد'], exp:'نَجَحْتُمَا: شما دو نفر موفق شدید.' }
+      ]
+    };
+
+    // تصادفی‌سازی اولیه گزینه‌های تمام تمرین‌ها (با Fisher-Yates)
+    const DB = {
+      ...RAW_DB,
+      ex1: RAW_DB.ex1.map(x => ({ ...x, options: shuffleArray(['درست', 'نادرست']) })),
+      nurQuiz4: RAW_DB.nurQuiz4.map(x => ({ ...x, options: shuffleArray(x.options) })),
+      fanLimaza: RAW_DB.fanLimaza.map(x => ({ ...x, options: shuffleArray(x.options) })),
+      fanNeg: RAW_DB.fanNeg.map(x => ({ ...x, options: shuffleArray(x.options) })),
+      ex2: RAW_DB.ex2.map(x => ({ ...x, options: shuffleArray(x.options) })),
+      ex4: RAW_DB.ex4.map(x => ({ ...x, options: shuffleArray(x.options) })),
+      ex5: RAW_DB.ex5.map(x => ({ ...x, options: shuffleArray(x.options) })),
+      ex6Conv: RAW_DB.ex6Conv.map(x => ({ ...x, options: shuffleArray(x.options) })),
+      hw12: RAW_DB.hw12.map(x => ({ ...x, options: shuffleArray(x.options) }))
+    };
+
+    function initExamPool(shuffleQs = false) {
+      const base = shuffleQs ? shuffleArray(RAW_DB.exam) : RAW_DB.exam;
+      S.examItems = base.map(q => ({ ...q, options: shuffleArray(q.options) }));
+    }
+
+    // ================== ۷. ناوبری ==================
+    function goTab(tab) {
+      clearInterval(S.g4Int);
+      S.tab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.className = `nav-btn ${b.dataset.tab === 'report' ? 'col-span-2 sm:col-span-2 lg:col-span-1' : ''} px-2.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition ${
+          on ? 'bg-white text-[#0f766e] shadow-md' : 'bg-white/15 text-white hover:bg-white/25'
+        }`;
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function goSub(l, s) { S.sub[l] = s; render(); }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (S.tab === 't1') app.innerHTML = viewTab1();
+      else if (S.tab === 't2') app.innerHTML = viewTab2();
+      else if (S.tab === 'games') app.innerHTML = viewGames();
+      else if (S.tab === 'exam') app.innerHTML = viewExam();
+      else if (S.tab === 'report') app.innerHTML = viewReport();
+    }
+
+    // تابع امن بررسی گزینه بر اساس متن پاسخ درست
+    function chkOpt(dbKey, stateSetKey, itemIdx, optIdx, btn, ev) {
+      const item = DB[dbKey][itemIdx];
+      if (item.options[optIdx] === item.answer) {
+        S[stateSetKey].add(itemIdx);
+        spawnStars(ev.clientX, ev.clientY);
+        syncHeader();
+        render();
+      } else {
+        shakeEl(btn);
+        toast('دوباره دقت کن! 💡', 'err');
+      }
+    }
+
+    // ================== تب ۱: واژگان، داستان سفر و نور السماء (۲۰ امتیاز) ==================
+    function viewTab1() {
+      const sc = getScores().t1, sub = S.sub.t1;
+      const tabs = [
+        ['vocab','🃏 واژه‌نامه ۲۱ کارتی (۵)'],
+        ['story','🕌 داستان، درمانگاه و ت۱ (۱۰)'],
+        ['nur','✨ نور السماء ص ۸۳ (۵)']
+      ];
+      let body = '';
+
+      if (sub === 'vocab') {
+        const q = S.vSearch.trim();
+        const filtered = DB.vocab.map((w, i) => ({ w, i })).filter(x => {
+          if (S.vFilter !== 'all' && x.w[3] !== S.vFilter) return false;
+          if (q && !x.w[0].includes(q) && !x.w[1].includes(q)) return false;
+          return true;
+        });
+        const idx = S.fcIdx, item = DB.vocab[idx];
+        body = `
+          <div class="space-y-6">
+            ${getSVG('caravanBanner')}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-teal-200 dark:border-slate-800">
+                <div class="flex justify-between text-xs font-bold text-slate-500 mb-3">
+                  <span>کارت ${toFa(idx+1)} از ۲۱</span>
+                  <span class="text-[#0f766e]">یادگرفته: ${toFa(S.vSeen.size)} / ۱۰ (۵ امتیاز)</span>
+                </div>
+                <div class="perspective-1000 w-full h-52 cursor-pointer" onclick="this.querySelector('.flip-card').classList.toggle('flipped'); S.vSeen.add(${idx}); syncHeader();">
+                  <div class="flip-card w-full h-full">
+                    <div class="flip-inner">
+                      <div class="flip-face bg-gradient-to-br from-[#0f766e] to-[#0284c7] text-white p-5 flex flex-col items-center justify-center shadow-lg">
+                        ${getSVG(item[2], 'w-14 h-14')}
+                        <div class="font-arabic text-3xl font-bold mt-2 text-center">${item[0]}</div>
+                        <div class="text-[11px] text-teal-100 mt-1">برای دیدن معنی کلیک کن 👆</div>
+                      </div>
+                      <div class="flip-face flip-back bg-gradient-to-br from-[#d97706] to-amber-700 text-white p-5 flex flex-col items-center justify-center shadow-lg">
+                        <div class="text-xs mb-1">معنای فارسی:</div>
+                        <div class="text-2xl font-extrabold text-center">${item[1]}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3 flex justify-between gap-2">
+                  <button onclick="S.fcIdx=(S.fcIdx-1+21)%21; render();" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">→ قبلی</button>
+                  <button onclick="S.vSeen.add(${idx}); spawnStars(event.clientX,event.clientY); syncHeader(); render();" class="flex-1 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">✅ یاد گرفتم</button>
+                  <button onclick="S.fcIdx=(S.fcIdx+1)%21; render();" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بعدی ←</button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-teal-200 dark:border-slate-800 space-y-3">
+                <div class="flex flex-wrap gap-1.5">
+                  <input type="text" value="${S.vSearch}" oninput="S.vSearch=this.value; render();" placeholder="جستجو در ۲۱ واژه درس ششم..." class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border" />
+                  ${[['all','همه'],['travel','سفر و مکان'],['med','پزشکی و سلامت'],['gram','افعال و قواعد']].map(([cid, clbl]) => `<button onclick="S.vFilter='${cid}'; render();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${S.vFilter===cid?'bg-[#0f766e] text-white':'bg-slate-100 dark:bg-slate-800'}">${clbl}</button>`).join('')}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pl-1">
+                  ${filtered.map(x => `
+                    <div onclick="S.fcIdx=${x.i}; S.vSeen.add(${x.i}); syncHeader(); render();" class="p-2.5 rounded-xl border cursor-pointer flex items-center justify-between ${idx===x.i?'border-[#0f766e] bg-teal-50 dark:bg-teal-900/20':'border-slate-200 dark:border-slate-800'}">
+                      <span class="font-arabic text-base font-bold">${x.w[0]}</span>
+                      <span class="text-xs font-semibold text-[#0284c7] dark:text-sky-300">${x.w[1]} ${S.vSeen.has(x.i)?'✅':''}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'story') {
+        const allChats = [...DB.familyChat, ...DB.clinicChat];
+        body = `
+          <div class="space-y-6">
+            <!-- مقدمه داستان -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-teal-200 dark:border-slate-800 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-base font-extrabold text-[#0f766e]">🕌 مقدمه داستان «فِي السَّفَرِ» (ص ۷۳)</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="S.storyCardMode=!S.storyCardMode; render();" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">${S.storyCardMode?'نمای کامل':'کارت‌به‌کارت'}</button>
+                  <button onclick="S.showAllTr=!S.showAllTr; render();" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">${S.showAllTr?'مخفی کردن ترجمه‌ها':'نمایش همه ترجمه‌ها'}</button>
+                  <button onclick="S.storyRead.add(0); spawnStars(event.clientX,event.clientY); syncHeader(); render();" class="px-3 py-1 rounded-xl text-xs font-bold ${S.storyRead.has(0)?'bg-emerald-600 text-white':'bg-teal-100 text-[#0f766e]'}">${S.storyRead.has(0)?'✅ خواندم':'ثبت مطالعه'}</button>
+                </div>
+              </div>
+              <div onclick="this.querySelector('.tr').classList.toggle('hidden')" class="p-4 rounded-xl bg-teal-50/50 dark:bg-slate-800 border cursor-pointer">
+                <div class="font-arabic text-lg font-bold">سَافَرَتْ أُسْرَةُ السَّيِّدِ فَتَّاحِيّ مِنْ كِرْمَانَ إِلَى الْعِرَاقِ فِي قَافِلَةِ الزُّوَّارِ لِزِيَارَةِ الْمُدُنِ الْمُقَدَّسَةِ: النَّجَفِ الْأَشْرَفِ وَ كَرْبَلَاءَ وَ الْكَاظِمِيَّةِ وَ سَامَرَّاءَ. هُمْ سَافَرُوا فِي الْمَرَّةِ الْأُولَى بِالطَّائِرَةِ وَ فِي الْمَرَّةِ الثَّانِيَةِ بِالْحَافِلَةِ. السَّيِّدُ فَتَّاحِيّ مُوَظَّفٌ وَ زَوْجَتُهُ مُمَرِّضَةٌ. لِهَذِهِ الْأُسْرَةِ سِتَّةُ أَوْلَادٍ.</div>
+                <div class="tr ${S.showAllTr?'':'hidden'} text-xs sm:text-sm font-bold text-[#0f766e] mt-2">🔹 خانواده آقای فتاحی از کرمان در کاروان زائران برای زیارت شهرهای مقدس نجف اشرف، کربلا، کاظمین و سامرا به عراق سفر کردند. آن‌ها بار اول با هواپیما و بار دوم با اتوبوس سفر کردند. آقای فتاحی کارمند و همسرش پرستار است. این خانواده شش فرزند دارد.</div>
+              </div>
+            </div>
+
+            ${S.storyCardMode ? (() => {
+              const c = allChats[S.storyIdx];
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border-2 border-sky-200 text-center space-y-3">
+                  <div class="text-xs font-extrabold text-[#0284c7]">${c[0]} — دیالوگ ${toFa(S.storyIdx+1)} از ۱۷</div>
+                  <div class="font-arabic text-2xl font-bold">${c[2]}</div>
+                  <div class="text-sm font-bold text-[#0f766e]">🔹 ${c[3]}</div>
+                  <div class="flex justify-center gap-3 pt-2">
+                    <button onclick="S.storyIdx=(S.storyIdx-1+17)%17; S.storyRead.add(1); S.storyRead.add(2); syncHeader(); render();" class="px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">→ قبلی</button>
+                    <button onclick="S.storyIdx=(S.storyIdx+1)%17; S.storyRead.add(1); S.storyRead.add(2); syncHeader(); render();" class="px-4 py-1.5 rounded-xl bg-[#0284c7] text-white text-xs font-bold">بعدی ←</button>
+                  </div>
+                </div>
+              `;
+            })() : `
+              <!-- گفت‌وگوی خانواده -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-sky-200 dark:border-slate-800 space-y-2.5">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <h3 class="text-base font-extrabold text-[#0284c7]">💬 حِوَارٌ بَيْنَ الْأُسْرَةِ (ص ۷۳)</h3>
+                  <button onclick="S.storyRead.add(1); spawnStars(event.clientX,event.clientY); syncHeader(); render();" class="px-3 py-1 rounded-xl text-xs font-bold ${S.storyRead.has(1)?'bg-emerald-600 text-white':'bg-sky-100 text-[#0284c7]'}">${S.storyRead.has(1)?'✅ خواندم':'ثبت مطالعه'}</button>
+                </div>
+                ${DB.familyChat.map(([sp, side, ar, fa]) => `
+                  <div class="flex ${side==='r'?'justify-start':'justify-end'}">
+                    <div onclick="this.querySelector('.tr').classList.toggle('hidden')" class="max-w-[90%] sm:max-w-[75%] p-3.5 rounded-2xl border cursor-pointer ${side==='r'?'bg-sky-50 dark:bg-sky-900/20 border-sky-200 rounded-tr-none':'bg-teal-50 dark:bg-teal-900/20 border-teal-200 rounded-tl-none'}">
+                      <div class="text-[11px] font-extrabold text-slate-500">${sp}</div>
+                      <div class="font-arabic text-lg font-bold">${ar}</div>
+                      <div class="tr ${S.showAllTr?'':'hidden'} mt-1 text-xs font-bold text-[#0f766e]">🔹 ${fa}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- گفت‌وگوی درمانگاه + نسخه -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-amber-200 dark:border-slate-800 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <h3 class="text-base font-extrabold text-[#d97706]">🏥 حِوَارٌ فِي الْمُسْتَوْصَفِ (ص ۷۴)</h3>
+                  <button onclick="S.storyRead.add(2); spawnStars(event.clientX,event.clientY); syncHeader(); render();" class="px-3 py-1 rounded-xl text-xs font-bold ${S.storyRead.has(2)?'bg-emerald-600 text-white':'bg-amber-100 text-amber-900'}">${S.storyRead.has(2)?'✅ خواندم':'ثبت مطالعه'}</button>
+                </div>
+                ${getSVG('rxCard')}
+                <div class="space-y-2 max-h-80 overflow-y-auto pl-1">
+                  ${DB.clinicChat.map(([sp, side, ar, fa]) => `
+                    <div class="flex ${side==='r'?'justify-start':'justify-end'}">
+                      <div onclick="this.querySelector('.tr').classList.toggle('hidden')" class="max-w-[90%] sm:max-w-[75%] p-3 rounded-2xl border cursor-pointer ${side==='r'?'bg-amber-50 dark:bg-amber-900/20 border-amber-200 rounded-tr-none':'bg-slate-50 dark:bg-slate-800 border-slate-200 rounded-tl-none'}">
+                        <div class="text-[11px] font-extrabold text-slate-500">${sp}</div>
+                        <div class="font-arabic text-base sm:text-lg font-bold">${ar}</div>
+                        <div class="tr ${S.showAllTr?'':'hidden'} mt-1 text-xs font-bold text-[#0f766e]">🔹 ${fa}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+
+            <!-- التمرين الأول ص ۷۹ -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <h3 class="text-base font-extrabold text-[#0f766e]">✅ التَّمْرِينُ الْأَوَّلُ: ۵ جمله درست و نادرست (ص ۷۹ — دکمه‌های تصادفی)</h3>
+              ${DB.ex1.map((x, i) => `
+                <div class="p-3 rounded-xl border ${S.ex1Ok.has(i)?'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-400':'bg-slate-50 dark:bg-slate-800'}">
+                  <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="font-arabic text-base font-bold">${x.q}</span>
+                    <div class="flex gap-1.5">
+                      ${x.options.map((o, oi) => `<button onclick="chkOpt('ex1','ex1Ok',${i},${oi},this,event)" class="px-3 py-1 rounded-lg text-xs font-bold border ${S.ex1Ok.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o==='درست'?'✅ درست':'❌ نادرست'}</button>`).join('')}
+                    </div>
+                  </div>
+                  ${S.ex1Ok.has(i) ? `<div class="text-xs font-bold text-emerald-700 mt-1">${x.exp}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-amber-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold text-[#d97706]">✨ نُورُ السَّمَاءِ: ۳ آیه شریفه (ص ۸۳ — کلیک برای ترجمه)</h3>
+              ${DB.nurVerses.map(([ar, fa]) => `
+                <div onclick="this.querySelector('.tr').classList.toggle('hidden')" class="p-4 rounded-2xl bg-amber-50/40 dark:bg-slate-800 border border-amber-200 cursor-pointer hover:border-[#d97706]">
+                  <div class="font-arabic text-xl font-bold text-[#0f766e] dark:text-teal-300">${ar}</div>
+                  <div class="tr hidden text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">🔹 ${fa}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold text-[#0f766e]">✅ آزمونک ۴ سؤالی نور السماء (۵ امتیاز — گزینه‌های تصادفی)</h3>
+              ${DB.nurQuiz4.map((x, i) => `
+                <div class="p-3.5 rounded-xl border ${S.nurQuizOk.has(i)?'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-400':'bg-slate-50 dark:bg-slate-800'} space-y-2">
+                  <div class="text-xs sm:text-sm font-bold">${x.q}</div>
+                  <div class="flex flex-wrap gap-1.5">${x.options.map((o, oi) => `<button onclick="chkOpt('nurQuiz4','nurQuizOk',${i},${oi},this,event)" class="font-arabic px-3 py-1 rounded-lg text-sm font-bold border ${S.nurQuizOk.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="animate-fade space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-teal-200/70 dark:border-slate-800 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="font-arabic text-xl sm:text-2xl font-bold text-[#0f766e]">فِي السَّفَرِ — واژگان، داستان سفر و نور السماء</h2>
+              <p class="text-xs text-slate-500">امتیاز تب اول: <strong class="text-[#d97706]">${toFa(sc)} از ۲۰</strong></p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${tabs.map(([id, lbl]) => `<button onclick="goSub('t1','${id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${sub===id?'bg-[#0f766e] text-white shadow':'bg-slate-100 dark:bg-slate-800'}">${lbl}</button>`).join('')}</div>
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    // ================== تب ۲: قواعد مضارع (۵)، فن ترجمه و کل تمرین‌ها (۳۰ امتیاز) ==================
+    function viewTab2() {
+      const sc = getScores().t2, sub = S.sub.t2;
+      const tabs = [
+        ['mudari','⚙️ مضارع ۵ و ۱۰ صیغه'],
+        ['fan','🔍 فن ترجمه (لِمَاذَا/لَا)'],
+        ['ex23','✍️ تمرین ۲ و ۳'],
+        ['ex4','🔄 تمرین ۴ (۸ جفت)'],
+        ['ex56','💬 تمرین ۵ و ۶'],
+        ['hw','🏠 تمرین خانه ۱۲تایی']
+      ];
+      let body = '';
+
+      if (sub === 'mudari') {
+        const vk = S.labVerb, [stU, stS, past3, faBase] = DB.labVerbs10[vk];
+        const pM = S.labMode === 'neg' ? '<span class="text-rose-600">لَا </span>' : S.labMode === 'fut' ? '<span class="text-amber-600">سَـ</span>' : '';
+        const forms10 = [
+          ['أَنَا', `${pM}<span class="text-teal-600">أَ</span>${stU}`, `${past3.slice(0,-1)}ْتُ`, `من ${faBase}م`],
+          ['أَنْتَ', `${pM}<span class="text-teal-600">تَ</span>${stU}`, `${past3.slice(0,-1)}ْتَ`, `تو ${faBase}ی`],
+          ['أَنْتِ', `${pM}<span class="text-teal-600">تَ</span>${stU.slice(0,-1)}<span class="text-rose-600">ِينَ</span>`, `${past3.slice(0,-1)}ْتِ`, `تو (مؤنث) ${faBase}ی`],
+          ['هُوَ', `${pM}<span class="text-sky-600">يَ</span>${stU}`, past3, `او ${faBase}د`],
+          ['هِيَ', `${pM}<span class="text-sky-600">تَ</span>${stU}`, `${past3}تْ`, `او (مؤنث) ${faBase}د`],
+          ['نَحْنُ', `${pM}<span class="text-teal-600">نَ</span>${stU}`, `${past3.slice(0,-1)}ْنَا`, `ما ${faBase}یم`],
+          ['أَنْتُمْ', `${pM}<span class="text-teal-600">تَ</span>${stU.slice(0,-1)}<span class="text-rose-600">ُونَ</span>`, `${past3.slice(0,-1)}ْتُمْ`, `شما ${faBase}ید`],
+          ['أَنْتُنَّ', `${pM}<span class="text-teal-600">تَ</span>${stS}<span class="text-rose-600">نَ</span>`, `${past3.slice(0,-1)}ْتُنَّ`, `شما (زنان) ${faBase}ید`],
+          ['أَنْتُمَا (مذکر)', `${pM}<span class="text-teal-600">تَ</span>${stU.slice(0,-1)}<span class="text-rose-600">َانِ</span>`, `${past3.slice(0,-1)}ْتُمَا`, `شما دو نفر`],
+          ['أَنْتُمَا (مؤنث)', `${pM}<span class="text-teal-600">تَ</span>${stU.slice(0,-1)}<span class="text-rose-600">َانِ</span>`, `${past3.slice(0,-1)}ْتُمَا`, `شما دو دختر`]
+        ];
+        body = `
+          <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold text-[#0f766e]">🖼️ ۸ کارت مصور فعل مضارع (۵) — ص ۷۵–۷۶ (روی کارت‌ها کلیک کن)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                ${DB.m8Cards.map(([k, ar, fa], i) => `
+                  <div onclick="this.querySelector('.tr').classList.toggle('hidden'); S.m8Cards.add(${i}); syncHeader();" class="p-3.5 rounded-xl border text-center cursor-pointer ${S.m8Cards.has(i)?'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-400':'bg-slate-50 dark:bg-slate-800'}">
+                    ${getSVG(k,'w-14 h-14')}
+                    <div class="font-arabic text-sm sm:text-base font-bold mt-2">${ar}</div>
+                    <div class="tr hidden text-xs font-bold text-[#0f766e] mt-1">🔹 ${fa}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-sky-200 dark:border-slate-800 space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-base font-extrabold text-[#0284c7]">⚙️ ماشین صرف زنده ۱۰ صیغه (ص ۷۷ و ۸۳ — ۱۰ فعل)</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${[['pos','✅ مضارع مثبت'],['neg','🚫 منفی (لَا)'],['fut','🚀 آینده (سَـ)'],['past','⏳ مقایسه با ماضی']].map(([mk, ml]) => `<button onclick="S.labMode='${mk}'; S.mLabUsed=true; syncHeader(); render();" class="px-3 py-1 rounded-xl text-xs font-bold ${S.labMode===mk?'bg-[#0284c7] text-white':'bg-slate-100 dark:bg-slate-800'}">${ml}</button>`).join('')}
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${Object.keys(DB.labVerbs10).map(k => `<button onclick="S.labVerb='${k}'; S.mLabUsed=true; syncHeader(); render();" class="font-arabic px-3 py-1 rounded-xl text-base font-bold ${vk===k?'bg-[#0f766e] text-white shadow':'bg-slate-100 dark:bg-slate-800'}">${k}</button>`).join('')}
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+                ${forms10.map(([p, pres, past, tr], i) => `
+                  <div class="p-3 rounded-xl border ${i>=6?'bg-amber-50 dark:bg-amber-900/20 border-amber-300':'bg-slate-50 dark:bg-slate-800'}">
+                    <div class="text-[10px] font-bold text-slate-500">${p}</div>
+                    <div class="font-arabic text-xl font-bold my-1">${S.labMode==='past' ? past : pres}</div>
+                    <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">${tr}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'fan') {
+        body = `
+          <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-teal-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold text-[#0f766e]">۱) فن ترجمه: پاسخ به «لِمَاذَا» با «لِأَنَّ» یا «لِـ» (ص ۷۸ — گزینه‌های تصادفی)</h3>
+              ${DB.fanLimaza.map((x, i) => `
+                <div class="p-3.5 rounded-xl border ${S.fanLimaza.has(i)?'bg-emerald-50 border-emerald-400':'bg-slate-50 dark:bg-slate-800'} space-y-1.5">
+                  <div class="font-arabic text-lg font-bold">${x.ar}</div>
+                  <div class="flex flex-wrap gap-1.5">${x.options.map((o, oi) => `<button onclick="chkOpt('fanLimaza','fanLimaza',${i},${oi},this,event)" class="px-3 py-1 rounded-lg text-xs font-bold border ${S.fanLimaza.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-amber-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold text-[#d97706]">۲) فن ترجمه: نفی مضارع با «لَا» و گاهی «مَا» (ص ۷۹ — گزینه‌های تصادفی)</h3>
+              ${DB.fanNeg.map((x, i) => `
+                <div class="p-3.5 rounded-xl border ${S.fanNeg.has(i)?'bg-emerald-50 border-emerald-400':'bg-slate-50 dark:bg-slate-800'} space-y-1.5">
+                  <div class="font-arabic text-lg font-bold">${x.ar}</div>
+                  <div class="flex flex-wrap gap-1.5">${x.options.map((o, oi) => `<button onclick="chkOpt('fanNeg','fanNeg',${i},${oi},this,event)" class="px-3 py-1 rounded-lg text-xs font-bold border ${S.fanNeg.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (sub === 'ex23') {
+        body = `
+          <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+              <h3 class="text-base font-extrabold text-[#0f766e] mb-3">۲) التَّمْرِينُ الثَّانِي: ۴ کارت مصور SVG (ص ۸۰ — گزینه‌های تصادفی)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${DB.ex2.map((x, i) => `
+                  <div class="p-4 rounded-xl border text-center ${S.ex2Ok.has(i)?'bg-emerald-50 border-emerald-400':'bg-slate-50 dark:bg-slate-800'} space-y-2">
+                    ${getSVG(x.k,'w-14 h-14')}
+                    <div class="font-arabic text-base font-bold">${x.ar}</div>
+                    <div class="space-y-1">${x.options.map((o, oi) => `<button onclick="chkOpt('ex2','ex2Ok',${i},${oi},this,event)" class="w-full px-3 py-1 rounded-lg text-xs font-bold border ${S.ex2Ok.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-base font-extrabold text-[#0284c7]">۳) التَّمْرِينُ الثَّالِثُ (ص ۸۱): روی فعل مضارع هر آیه و جمله کلیک کن!</h3>
+              ${DB.ex3Hunter.map((r, ri) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border space-y-1.5">
+                  <div class="flex flex-wrap gap-1.5 font-arabic text-xl font-bold">
+                    ${r.tokens.map((tk, ti) => `<button onclick="if(${ti===r.hit}){S.ex3Ok.add(${ri}); spawnStars(event.clientX,event.clientY); syncHeader(); render();}else{shakeEl(this);}" class="px-2 py-0.5 rounded-lg ${S.ex3Ok.has(ri)&&ti===r.hit?'bg-emerald-600 text-white underline':'hover:bg-teal-100 dark:hover:bg-slate-700'}">${tk}</button>`).join('')}
+                  </div>
+                  ${S.ex3Ok.has(ri) ? `<div class="text-xs font-bold text-emerald-700">✅ ترجمه: ${r.fa}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (sub === 'ex4') {
+        body = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="text-base font-extrabold text-[#d97706]">۴) التَّمْرِينُ الرَّابِعُ: ۸ جفت تبدیل و ترجمه (ص ۸۱–۸۲ — گزینه‌های تصادفی)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${DB.ex4.map((x, i) => `
+                <div class="p-3.5 rounded-xl border ${S.ex4Ok.has(i)?'bg-emerald-50 border-emerald-400':'bg-slate-50 dark:bg-slate-800'} space-y-2">
+                  <div class="font-arabic text-base font-bold">${x.ar}</div>
+                  <div class="flex flex-wrap gap-1.5">${x.options.map((o, oi) => `<button onclick="chkOpt('ex4','ex4Ok',${i},${oi},this,event)" class="px-3 py-1 rounded-lg text-xs font-bold border ${S.ex4Ok.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (sub === 'ex56') {
+        const isM = S.ex6Gender === 'm';
+        body = `
+          <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <h3 class="text-base font-extrabold text-[#0f766e]">۵) التَّمْرِينُ الْخَامِسُ: ۵ انتخاب گزینه (ص ۸۲ — گزینه‌های تصادفی)</h3>
+              ${DB.ex5.map((x, i) => `
+                <div class="p-3.5 rounded-xl border ${S.ex5Ok.has(i)?'bg-emerald-50 border-emerald-400':'bg-slate-50 dark:bg-slate-800'}">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-arabic text-lg font-bold ml-2">${x.q}</span>
+                    ${x.options.map((o, oi) => `<button onclick="chkOpt('ex5','ex5Ok',${i},${oi},this,event)" class="font-arabic px-3.5 py-1 rounded-lg text-base font-bold border ${S.ex5Ok.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}
+                  </div>
+                  ${S.ex5Ok.has(i) ? `<div class="text-xs font-bold text-emerald-700 mt-1">✅ ${x.exp}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-base font-extrabold text-[#0284c7]">۶) التَّمْرِينُ السَّادِسُ: شبیه‌ساز مکالمه ۵ سؤالی (ص ۸۲ — گزینه‌های تصادفی)</h3>
+                <div class="flex gap-1.5">
+                  <button onclick="S.ex6Gender='m'; render();" class="px-3 py-1 rounded-xl text-xs font-bold ${isM?'bg-[#0f766e] text-white':'bg-slate-100 dark:bg-slate-800'}">👦 مذکر</button>
+                  <button onclick="S.ex6Gender='f'; render();" class="px-3 py-1 rounded-xl text-xs font-bold ${!isM?'bg-[#0284c7] text-white':'bg-slate-100 dark:bg-slate-800'}">👧 مؤنث</button>
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${DB.ex6Conv.map((x, i) => `
+                  <div class="p-3 rounded-xl border ${S.ex6Ok.has(i)?'bg-emerald-50 border-emerald-400':'bg-slate-50 dark:bg-slate-800'} flex flex-wrap items-center gap-2">
+                    <span class="font-arabic text-base font-bold ml-2">${isM ? x.qM : x.qF}</span>
+                    ${x.options.map((o, oi) => `<button onclick="chkOpt('ex6Conv','ex6Ok',${i},${oi},this,event)" class="font-arabic px-3 py-1 rounded-lg text-sm font-bold border ${S.ex6Ok.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-base font-extrabold text-[#0f766e]">🏠 تمرین برای خانه (ص ۸۴ — ۱۲ صحنه مصور SVG — گزینه‌های تصادفی | ${toFa(S.hw12Ok.size)}/۱۲)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${DB.hw12.map((x, i) => `
+                <div class="p-3.5 rounded-xl border text-center ${S.hw12Ok.has(i)?'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-400':'bg-slate-50 dark:bg-slate-800'} space-y-2">
+                  ${getSVG(x.k,'w-14 h-14')}
+                  <div class="text-xs font-bold text-[#0284c7]">${x.cap}</div>
+                  <div class="space-y-1">${x.options.map((o, oi) => `<button onclick="chkOpt('hw12','hw12Ok',${i},${oi},this,event)" class="w-full font-arabic px-2 py-1 rounded-lg text-sm font-bold border ${S.hw12Ok.has(i)&&o===x.answer?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900'}">${o}</button>`).join('')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="animate-fade space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-teal-200/70 dark:border-slate-800 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="font-arabic text-xl sm:text-2xl font-bold text-[#0284c7]">قواعد مضارع (۵)، فن ترجمه و کل تمرین‌ها</h2>
+              <p class="text-xs text-slate-500">امتیاز تب دوم: <strong class="text-[#d97706]">${toFa(sc)} از ۳۰</strong></p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${tabs.map(([id, lbl]) => `<button onclick="goSub('t2','${id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${sub===id?'bg-[#0284c7] text-white shadow':'bg-slate-100 dark:bg-slate-800'}">${lbl}</button>`).join('')}</div>
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    // ================== تب ۳: شهر بازی عربی (۶ مرحله × ۵ = ۳۰ امتیاز — کاملاً تصادفی) ==================
+    function viewGames() {
+      if (S.activeGame) return viewActiveGame();
+      const gs = S.gameScores;
+      const cards = [
+        ['g1','🏥','مرحله ۱: درمانگاه دکتر فتاحی','۶ مراجعه‌کننده مصور SVG (سردرد، فشار خون، قند، نسخه و زمان مصرف)!', gs.g1],
+        ['g2','🚂','مرحله ۲: ایستگاه قطار مخاطبین','۸ راند سرعتی با کمبو برای تطبیق منادا با فعل (تَفْعَلُونَ / تَفْعَلْنَ / تَفْعَلَانِ)!', gs.g2],
+        ['g3','🔍','مرحله ۳: کارآگاه نفی و علت','۸ پرونده تعاملی تشخیص نفی (لَا/مَا) و پاسخ به لِمَاذَا با لِأَنَّ یا لِـ!', gs.g3],
+        ['g4','🃏','مرحله ۴: حافظه تصویری سفر (۱۶ کارت)','۸ جفت تصویر SVG و واژه عربی درس ۶ با تایمر و شمارنده حرکت!', gs.g4],
+        ['g5','🗺️','مرحله ۵: سفر کاروان عتبات روی نقشه SVG','۶ ایستگاه از کرمان → نجف → کربلا → کاظمین → سامرا → بازگشت!', gs.g5],
+        ['g6','🧩','مرحله ۶: پازل ۶ آیه و جمله طلایی','چیدن کلمات به‌هم‌ریخته ۶ آیه نور السماء و جملات کلیدی درس ۶!', gs.g6]
+      ];
+      return `
+        <div class="animate-fade space-y-5">
+          <div class="bg-gradient-to-l from-[#0f766e] via-[#0284c7] to-[#d97706] text-white rounded-3xl p-6 shadow-lg flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold">🎮 شهر بازی عربی — ۶ مرحله ۱۰۰٪ تصویری و تصادفی (۳۰ امتیاز)</h2>
+              <p class="text-xs sm:text-sm text-sky-100 mt-1">هر بار که مرحله‌ای را شروع کنی، ترتیب سؤالات و گزینه‌ها با Fisher-Yates بُر می‌خورند!</p>
+            </div>
+            <div class="bg-white/20 px-4 py-2 rounded-2xl text-center">
+              <div class="text-[11px]">امتیاز بازی‌ها</div>
+              <div class="text-2xl font-extrabold text-amber-200">${toFa(getScores().games)} / ۳۰</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${cards.map(([id, ico, t, d, sc]) => `
+              <div onclick="launchGame('${id}')" class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border-2 ${sc>=5?'border-emerald-400':'border-slate-200 dark:border-slate-800 hover:border-[#0f766e]'} cursor-pointer transition hover:shadow-md flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-3xl">${ico}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${sc>=5?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${sc>=5?'✅ ':''}${toFa(sc)} / ۵</span>
+                  </div>
+                  <h3 class="text-base font-extrabold">${t}</h3>
+                  <p class="text-xs text-slate-500 mt-1">${d}</p>
+                </div>
+                <button class="mt-4 w-full py-2 rounded-xl bg-[#0f766e] text-white text-xs font-bold">شروع مرحله ▶️</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function launchGame(id) {
+      clearInterval(S.g4Int);
+      S.activeGame = id;
+      if (id === 'g1') {
+        S.g1Pool = shuffleArray(RAW_DB.g1Clinic).map(x => ({ ...x, options: shuffleArray(x.options) }));
+        S.g1Idx = 0; S.g1Ok = 0;
+      } else if (id === 'g2') {
+        S.g2Pool = shuffleArray(RAW_DB.g2Train).map(x => ({ ...x, options: shuffleArray(x.options) }));
+        S.g2Idx = 0; S.g2Ok = 0; S.g2Combo = 0;
+      } else if (id === 'g3') {
+        S.g3Pool = shuffleArray(RAW_DB.g3Neg).map(x => ({ ...x, options: shuffleArray(x.options) }));
+        S.g3Idx = 0; S.g3Ok = 0;
+      } else if (id === 'g4') {
+        const deck = [];
+        RAW_DB.g4Mem.forEach(m => {
+          deck.push({ p: m.id, t: 'i', k: m.k, w: m.w, fa: m.fa });
+          deck.push({ p: m.id, t: 'w', k: m.k, w: m.w, fa: m.fa });
+        });
+        S.g4Cards = shuffleArray(deck);
+        S.g4Flip = []; S.g4Matched = new Set(); S.g4Moves = 0; S.g4Sec = 0;
+        S.g4Int = setInterval(() => { S.g4Sec++; const e = document.getElementById('g4-tm'); if (e) e.textContent = `${toFa(S.g4Sec)} ثانیه`; }, 1000);
+      } else if (id === 'g5') {
+        S.g5Pool = RAW_DB.g5Map.map(x => ({ ...x, options: shuffleArray(x.options) }));
+        S.g5Idx = 0; S.g5Ok = 0;
+      } else if (id === 'g6') {
+        S.g6Pool = shuffleArray(RAW_DB.g6Puzzles).map(x => ({ ...x, shuf: shuffleArray(x.words) }));
+        S.g6Idx = 0; S.g6Built = [];
+      }
+      render();
+    }
+
+    function doneGame(id, sc5, msg) {
+      clearInterval(S.g4Int);
+      S.gameScores[id] = Math.max(S.gameScores[id], Math.min(5, +sc5.toFixed(1)));
+      spawnStars(); syncHeader();
+      toast(`${msg} (+${toFa(S.gameScores[id])} از ۵ امتیاز)`, 'gold');
+      S.activeGame = null; render();
+    }
+
+    function ansGame(gid, optIdx, btn, ev) {
+      const pool = S[`${gid}Pool`], idxKey = `${gid}Idx`, okKey = `${gid}Ok`;
+      const cur = pool[S[idxKey]];
+      if (cur.options[optIdx] === cur.answer) {
+        S[okKey]++;
+        if (gid === 'g2') S.g2Combo++;
+        spawnStars(ev.clientX, ev.clientY);
+      } else {
+        if (gid === 'g2') S.g2Combo = 0;
+        shakeEl(btn);
+      }
+      if (S[idxKey] < pool.length - 1) { S[idxKey]++; render(); }
+      else {
+        const msgs = {
+          g1: 'درمانگاه دکتر فتاحی تکمیل شد! 🏥', g2: 'قطار مخاطبین به مقصد رسید! 🚂',
+          g3: 'کارآگاه نفی و علت تکمیل شد! 🔍', g5: 'کاروان عتبات با موفقیت به پایان رسید! 🕌'
+        };
+        doneGame(gid, (S[okKey] / pool.length) * 5, msgs[gid]);
+      }
+    }
+
+    function viewActiveGame() {
+      const id = S.activeGame;
+      let inner = '';
+
+      if (id === 'g1') {
+        const c = S.g1Pool[S.g1Idx];
+        inner = `
+          <div class="max-w-md mx-auto text-center space-y-4">
+            <div class="text-xs font-bold text-[#0f766e]">مراجعه‌کننده ${toFa(S.g1Idx+1)} از ۶ | درست: ${toFa(S.g1Ok)} 🩺</div>
+            ${getSVG(c.k,'w-20 h-20')}
+            <div class="p-4 rounded-2xl bg-teal-50 dark:bg-slate-800 border-2 border-teal-200 font-arabic text-2xl font-bold">${c.ar}</div>
+            <div class="space-y-2">${c.options.map((o, oi) => `<button onclick="ansGame('g1',${oi},this,event)" class="w-full py-3 rounded-xl text-sm font-extrabold bg-white dark:bg-slate-800 border-2 hover:border-[#0f766e]">${o}</button>`).join('')}</div>
+          </div>
+        `;
+      } else if (id === 'g2') {
+        const c = S.g2Pool[S.g2Idx];
+        inner = `
+          <div class="max-w-md mx-auto text-center space-y-4">
+            <div class="flex justify-center gap-3 text-xs font-bold"><span class="text-[#0284c7]">واگن ${toFa(S.g2Idx+1)} از ۸</span><span class="text-amber-600">🔥 کمبو: ${toFa(S.g2Combo)}</span></div>
+            <div class="p-6 rounded-3xl bg-sky-50 dark:bg-slate-800 border-2 border-sky-200 font-arabic text-2xl font-bold">${c.q}</div>
+            <div class="grid grid-cols-3 gap-2">${c.options.map((o, oi) => `<button onclick="ansGame('g2',${oi},this,event)" class="font-arabic py-3 rounded-xl text-lg font-bold bg-white dark:bg-slate-800 border-2 hover:border-[#0284c7]">${o}</button>`).join('')}</div>
+          </div>
+        `;
+      } else if (id === 'g3') {
+        const c = S.g3Pool[S.g3Idx];
+        inner = `
+          <div class="max-w-md mx-auto text-center space-y-4">
+            <div class="text-xs font-bold text-[#d97706]">پرونده ${toFa(S.g3Idx+1)} از ۸ | درست: ${toFa(S.g3Ok)}</div>
+            <div class="p-5 rounded-2xl bg-amber-50 dark:bg-slate-800 border-2 border-amber-200 font-arabic text-2xl font-bold">${c.ar}</div>
+            <div class="grid grid-cols-2 gap-3">${c.options.map((o, oi) => `<button onclick="ansGame('g3',${oi},this,event)" class="font-arabic py-3.5 rounded-2xl text-sm font-bold bg-white dark:bg-slate-800 border-2 hover:border-[#d97706]">${o}</button>`).join('')}</div>
+          </div>
+        `;
+      } else if (id === 'g4') {
+        inner = `
+          <div class="space-y-4">
+            <div class="flex justify-center gap-4 text-xs font-bold text-[#0f766e]">
+              <span>جفت‌ها: ${toFa(S.g4Matched.size)} از ۸</span>
+              <span>حرکت‌ها: ${toFa(S.g4Moves)}</span>
+              <span>⏱️ <span id="g4-tm">${toFa(S.g4Sec)} ثانیه</span></span>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5 max-w-2xl mx-auto">
+              ${S.g4Cards.map((c, idx) => {
+                const open = S.g4Flip.includes(idx) || S.g4Matched.has(c.p);
+                return `<div onclick="flipG4(${idx},event)" class="h-24 rounded-2xl border-2 cursor-pointer flex flex-col items-center justify-center p-1 transition ${open?'bg-white dark:bg-slate-800 border-[#0f766e]':'bg-gradient-to-br from-[#0f766e] to-[#0284c7] text-white border-transparent'}">${open?(c.t==='i'?`${getSVG(c.k,'w-12 h-12')}<span class="text-[10px] font-bold text-slate-500">${c.fa}</span>`:`<span class="font-arabic text-base sm:text-lg font-bold text-[#0f766e]">${c.w}</span>`):'<span class="text-2xl">❓</span>'}</div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (id === 'g5') {
+        const c = S.g5Pool[S.g5Idx];
+        inner = `
+          <div class="max-w-xl mx-auto text-center space-y-4">
+            <div class="text-xs font-bold text-[#0f766e]">${c.st} (${toFa(S.g5Idx+1)} از ۶)</div>
+            ${renderCaravanMapSVG(S.g5Idx)}
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border text-sm sm:text-base font-extrabold">${c.q}</div>
+            <div class="space-y-2">${c.options.map((o, oi) => `<button onclick="ansGame('g5',${oi},this,event)" class="w-full font-arabic py-3 rounded-xl text-base sm:text-lg font-bold bg-white dark:bg-slate-800 border-2 hover:border-[#0f766e]">${o}</button>`).join('')}</div>
+          </div>
+        `;
+      } else if (id === 'g6') {
+        const c = S.g6Pool[S.g6Idx];
+        inner = `
+          <div class="max-w-lg mx-auto text-center space-y-4">
+            <div class="text-xs font-bold text-[#d97706]">جمله ${toFa(S.g6Idx+1)} از ۶</div>
+            <div class="text-sm font-extrabold text-[#0f766e]">راهنما: ${c.fa}</div>
+            <div class="font-arabic text-2xl font-bold min-h-[3.2rem] bg-slate-50 dark:bg-slate-800 rounded-2xl p-3 border-2 border-dashed border-[#0f766e]">${S.g6Built.join(' ')}</div>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${c.shuf.map((w, wi) => `<button ${S.g6Built.includes(w)?'disabled':''} onclick="pickG6(${wi},event)" class="font-arabic px-3.5 py-2 rounded-xl text-lg font-bold border-2 ${S.g6Built.includes(w)?'opacity-30':'bg-white dark:bg-slate-800 border-[#0f766e]'}">${w}</button>`).join('')}
+              <button onclick="S.g6Built=[]; render();" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">پاک</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="animate-fade bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h3 class="text-base font-extrabold text-[#0f766e]">🎮 شهر بازی عربی</h3>
+            <div class="flex gap-2">
+              <button onclick="launchGame('${id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">🔀 شروع مجدد با ترتیب جدید</button>
+              <button onclick="clearInterval(S.g4Int); S.activeGame=null; render();" class="px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بازگشت ↩️</button>
+            </div>
+          </div>
+          ${inner}
+        </div>
+      `;
+    }
+
+    function flipG4(idx, ev) {
+      const c = S.g4Cards[idx];
+      if (S.g4Flip.length >= 2 || S.g4Flip.includes(idx) || S.g4Matched.has(c.p)) return;
+      S.g4Flip.push(idx); render();
+      if (S.g4Flip.length === 2) {
+        S.g4Moves++;
+        const [a, b] = S.g4Flip.map(i => S.g4Cards[i]);
+        if (a.p === b.p) {
+          S.g4Matched.add(a.p); S.g4Flip = []; spawnStars(ev.clientX, ev.clientY);
+          if (S.g4Matched.size === 8) setTimeout(() => doneGame('g4', 5, `حافظه تصویری سفر در ${toFa(S.g4Sec)} ثانیه تکمیل شد! 🃏`), 450);
+          else render();
+        } else setTimeout(() => { S.g4Flip = []; render(); }, 650);
+      }
+    }
+
+    function pickG6(wi, ev) {
+      const c = S.g6Pool[S.g6Idx];
+      S.g6Built.push(c.shuf[wi]);
+      if (S.g6Built.length === c.words.length) {
+        if (S.g6Built.join(' ') === c.words.join(' ')) {
+          spawnStars(ev.clientX, ev.clientY);
+          if (S.g6Idx < 5) { S.g6Idx++; S.g6Built = []; }
+          else { doneGame('g6', 5, 'پازل ۶ آیه و جمله طلایی تکمیل شد! 🧩'); return; }
+        } else { toast('ترتیب کلمات اشتباه بود!', 'err'); S.g6Built = []; }
+      }
+      render();
+    }
+
+    // ================== تب ۴: آزمون جامع ۲۰ سؤالی با گزینه‌های کاملاً تصادفی ==================
+    function toggleExamTimer() {
+      S.examTimerOn = !S.examTimerOn;
+      if (S.examTimerOn && !S.examSub) {
+        clearInterval(S.examInt);
+        S.examInt = setInterval(() => {
+          if (S.examRem > 0) S.examRem--;
+          else { clearInterval(S.examInt); submitExam(); return; }
+          const el = document.getElementById('ex-tm');
+          if (el) el.textContent = `${toFa(Math.floor(S.examRem/60))}:${toFa(String(S.examRem%60).padStart(2,'0'))}`;
+        }, 1000);
+      } else clearInterval(S.examInt);
+      render();
+    }
+
+    function pickExamOpt(qIdx, optIdx) {
+      if (S.examSub) return;
+      S.examAns[qIdx] = S.examItems[qIdx].options[optIdx];
+      render();
+    }
+
+    function submitExam() {
+      const cnt = Object.keys(S.examAns).length;
+      if (cnt < 20 && S.examRem > 0) { toast(`لطفاً به همه ۲۰ سؤال پاسخ بده (${toFa(cnt)} از ۲۰).`, 'info'); return; }
+      S.examSub = true; clearInterval(S.examInt);
+      let sc = 0;
+      S.examItems.forEach((q, i) => { if (S.examAns[i] === q.answer) sc++; });
+      if (sc > S.examBest) S.examBest = sc;
+      spawnStars(); syncHeader(); render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartExam(shuffleQs = true) {
+      S.examAns = {}; S.examSub = false; S.examRem = 900;
+      initExamPool(shuffleQs);
+      render();
+    }
+
+    function viewExam() {
+      let sc = 0;
+      if (S.examSub) S.examItems.forEach((q, i) => { if (S.examAns[i] === q.answer) sc++; });
+      return `
+        <div class="animate-fade space-y-5">
+          <div class="bg-gradient-to-l from-[#0f766e] to-[#0284c7] text-white rounded-2xl p-5 shadow-md flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold">📝 آزمون جامع ۲۰ سؤالی درس ششم: فِي السَّفَرِ (۲۰ امتیاز)</h2>
+              <p class="text-xs text-sky-100">بهترین نمره شما (${toFa(S.examBest)} از ۲۰) در کارنامه ۱۰۰ امتیازی ثبت می‌شود.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${!S.examSub ? `
+                <button onclick="restartExam(true); toast('سؤالات و گزینه‌ها تصادفی چیده شدند!','info');" class="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-bold">🔀 بُرزدن مجدد سؤالات</button>
+                <button onclick="toggleExamTimer()" class="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-bold">⏱️ تایمر ۱۵ دقیقه: <span id="ex-tm">${toFa(Math.floor(S.examRem/60))}:${toFa(String(S.examRem%60).padStart(2,'0'))}</span></button>
+                <span class="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-bold">${toFa(Object.keys(S.examAns).length)} / ۲۰</span>
+              ` : `<span class="px-4 py-1.5 rounded-xl bg-white text-[#0f766e] font-extrabold text-sm">نمره: ${toFa(sc)} / ۲۰</span>`}
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5 justify-center">
+            ${S.examItems.map((q, i) => {
+              const a = S.examAns[i] !== undefined;
+              let c = a ? 'bg-[#0284c7] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600';
+              if (S.examSub) c = S.examAns[i] === q.answer ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white';
+              return `<a href="#exq-${i}" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${c}">${toFa(i+1)}</a>`;
+            }).join('')}
+          </div>
+
+          ${S.examItems.map((item, i) => {
+            const ua = S.examAns[i], ok = S.examSub && ua === item.answer, err = S.examSub && ua !== item.answer;
+            return `
+              <div id="exq-${i}" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border ${ok?'border-emerald-400':err?'border-red-400':'border-slate-200 dark:border-slate-800'}">
+                <div class="font-arabic text-lg font-bold mb-3">${item.q}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${item.options.map((o, oi) => {
+                    let c = 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-[#0f766e]';
+                    if (!S.examSub && ua === o) c = 'bg-[#0284c7] text-white border-[#0284c7]';
+                    else if (S.examSub) {
+                      if (o === item.answer) c = 'bg-emerald-600 text-white border-emerald-600';
+                      else if (ua === o) c = 'bg-red-600 text-white border-red-600';
+                    }
+                    return `<button onclick="pickExamOpt(${i},${oi})" class="font-arabic text-right px-4 py-2 rounded-xl text-base font-bold border transition ${c}">${o}</button>`;
+                  }).join('')}
+                </div>
+                ${S.examSub ? `<div class="mt-3 text-xs font-bold ${ok?'text-emerald-600':'text-red-600'}">${ok?'✅ درست':'❌ پاسخ درست: '+item.answer} — <span class="text-slate-500 font-normal">${item.exp}</span></div>` : ''}
+              </div>
+            `;
+          }).join('')}
+
+          <div class="flex justify-center pt-2">
+            ${!S.examSub
+              ? `<button onclick="submitExam()" class="px-8 py-3 rounded-2xl bg-[#0f766e] hover:bg-teal-800 text-white font-extrabold shadow-lg">ثبت نهایی آزمون و مشاهده پاسخ‌نامه 📋</button>`
+              : `<button onclick="restartExam(true)" class="px-8 py-3 rounded-2xl bg-[#d97706] hover:bg-amber-700 text-white font-extrabold shadow-lg">🔀 بُرزدن مجدد سؤالات و شروع دوباره</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // ================== تب ۵: کارنامه، PDF واقعی و پنل زنده معلم ==================
+    async function saveStudentRecord() {
+      const name = document.getElementById('r-name').value.trim();
+      const className = document.getElementById('r-cls').value.trim() || 'هشتم ۱';
+      if (!name) { toast('لطفاً نام و نام خانوادگی را وارد کن!', 'err'); return; }
+      S.studentName = name; S.studentClass = className;
+      const sc = getScores(), badgesCount = getBadges(sc).filter(b => b.ok).length;
+      const now = new Date();
+      const dateFa = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+      const trackCode = `AR8-L6-${String(Date.now()).slice(-5)}`;
+      const rec = {
+        name, className, total: sc.total, t1: sc.t1, t2: sc.t2, games: sc.games, exam: sc.exam,
+        badgesCount, dateFa, trackCode, timestamp: Date.now()
+      };
+      S.lastCert = rec;
+      const mode = await window.CloudDB.saveScore(rec);
+      spawnStars(); syncHeader(); render();
+      toast(mode === 'cloud' ? 'امتیاز در فضای ابری ثبت و برای معلم ارسال شد! ☁️🏆' : 'امتیاز ثبت و گواهی‌نامه PDF آماده دانلود شد! 🏆', 'gold');
+    }
+
+    function viewReport() {
+      const sc = getScores(), badges = getBadges(sc);
+      const dashOffset = 283 - (283 * sc.total / 100);
+      const isCloud = window.CloudDB && window.CloudDB.connected;
+      const allRecs = (window.CloudDB && window.CloudDB.records) ? [...window.CloudDB.records] : [];
+      const classes = [...new Set(allRecs.map(r => r.className).filter(Boolean))];
+      const q = S.tSearch.trim();
+      let filtered = allRecs.filter(r => {
+        if (S.tClass !== 'all' && r.className !== S.tClass) return false;
+        if (q && !(r.name || '').includes(q)) return false;
+        return true;
+      });
+      filtered.sort((a, b) => S.tSort === 'highest' ? ((b.total || 0) - (a.total || 0)) : ((b.timestamp || 0) - (a.timestamp || 0)));
+
+      const avg = allRecs.length ? (allRecs.reduce((s, r) => s + (Number(r.total) || 0), 0) / allRecs.length).toFixed(1) : 0;
+      const maxSc = allRecs.length ? Math.max(...allRecs.map(r => Number(r.total) || 0)) : 0;
+      const excCnt = allRecs.filter(r => (Number(r.total) || 0) >= 85).length;
+
+      return `
+        <div class="animate-fade space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-md border border-teal-200 dark:border-slate-800 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-4 flex flex-col items-center">
+                <svg viewBox="0 0 100 100" class="w-40 h-40">
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="#0f766e" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="283" stroke-dashoffset="${dashOffset}" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset .7s"/>
+                  <text x="50" y="48" text-anchor="middle" font-size="22" font-weight="800" fill="#0f766e">${toFa(sc.total)}</text>
+                  <text x="50" y="64" text-anchor="middle" font-size="10" font-weight="bold" fill="#64748b">از ۱۰۰ امتیاز</text>
+                </svg>
+                <div class="text-sm font-extrabold mt-1 text-[#0284c7]">${getLevel(sc.total)}</div>
+              </div>
+              <div class="md:col-span-8 space-y-2.5 text-xs sm:text-sm">
+                <h2 class="text-lg font-extrabold text-[#0f766e] mb-2">📊 کارنامه جامع ۱۰۰ امتیازی درس ششم (فِي السَّفَرِ)</h2>
+                ${[
+                  ['واژگان، داستان سفر و نور السماء', sc.t1, 20, 'bg-[#0f766e]'],
+                  ['مضارع ۵، فن ترجمه و تمرین‌ها', sc.t2, 30, 'bg-[#0284c7]'],
+                  ['شهر بازی عربی (۶ مرحله تصویری)', sc.games, 30, 'bg-[#d97706]'],
+                  ['آزمون جامع ۲۰ سؤالی', sc.exam, 20, 'bg-[#059669]']
+                ].map(([lbl, val, max, col]) => `
+                  <div>
+                    <div class="flex justify-between font-bold mb-0.5"><span>${lbl}</span><span>${toFa(val)} / ${toFa(max)}</span></div>
+                    <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${col} rounded-full" style="width:${(val/max)*100}%"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              ${badges.map(b => `
+                <div class="p-3 rounded-2xl text-center border ${b.ok?'bg-amber-50 dark:bg-amber-900/20 border-amber-300':'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-50 grayscale'}">
+                  <div class="text-3xl mb-1">${b.ico}</div>
+                  <div class="text-xs font-extrabold">${b.name}</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">${b.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="p-4 rounded-2xl bg-teal-50/70 dark:bg-slate-800 border border-teal-200 space-y-3">
+              <h3 class="text-sm font-extrabold text-[#0f766e]">💾 ثبت امتیاز در سامانه معلم و صدور گواهی‌نامه PDF</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input id="r-name" type="text" value="${S.studentName}" placeholder="نام و نام خانوادگی دانش‌آموز" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border" />
+                <input id="r-cls" type="text" value="${S.studentClass}" placeholder="نام کلاس (مثلاً هشتم ۱)" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border" />
+                <button onclick="saveStudentRecord()" class="py-2 px-4 rounded-xl bg-[#0f766e] hover:bg-teal-800 text-white font-extrabold text-xs sm:text-sm shadow">💾 ثبت امتیاز در سامانه معلم و صدور گواهی‌نامه</button>
+              </div>
+            </div>
+          </div>
+
+          ${S.lastCert ? `
+            <div class="bg-gradient-to-br from-amber-50 via-white to-teal-50 dark:from-slate-900 dark:to-slate-900 rounded-3xl p-6 shadow-xl border-4 border-double border-[#0f766e] text-center space-y-4">
+              <div class="text-4xl">🎓🏅</div>
+              <div class="text-xs font-bold text-[#0f766e]">گواهی‌نامه رسمی آماده دانلود و پیش‌نمایش است!</div>
+              <h2 class="text-2xl font-extrabold text-[#0284c7]">${S.lastCert.name} — کلاس ${S.lastCert.className}</h2>
+              <div class="inline-block px-7 py-2.5 rounded-2xl bg-[#0f766e] text-white text-xl font-extrabold shadow">امتیاز نهایی: ${toFa(S.lastCert.total)} از ۱۰۰ (${getLevel(S.lastCert.total)})</div>
+              <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                <button onclick="downloadCertPDF(S.lastCert)" class="px-5 py-2.5 rounded-xl bg-[#0f766e] hover:bg-teal-800 text-white font-extrabold text-xs sm:text-sm shadow">📄 دانلود مستقیم فایل PDF گواهی</button>
+                <button onclick="previewCertPDF(S.lastCert)" class="px-5 py-2.5 rounded-xl bg-[#0284c7] hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm shadow">👁️ پیش‌نمایش گواهی‌نامه / باز کردن PDF</button>
+                <button onclick="downloadCertPNG(S.lastCert)" class="px-5 py-2.5 rounded-xl bg-[#d97706] hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow">🖼️ دانلود تصویر گواهی (PNG)</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- پنل زنده معلم -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-md border border-sky-200 dark:border-slate-800 space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h3 class="text-lg font-extrabold text-[#0284c7]">🏆 تابلوی امتیازات کلاس و پنل زنده معلم</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${isCloud ? '🟢 ابری آنلاین — نمرات دانش‌آموزان به صورت زنده همگام‌سازی می‌شوند' : '🟡 ذخیره محلی — نمرات در این دستگاه ذخیره و نمایش داده می‌شوند'}</p>
+              </div>
+              <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow">📊 دانلود خروجی اکسل (CSV)</button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-teal-50 dark:bg-slate-800 border border-teal-200"><div class="text-xs text-slate-500">تعداد شرکت‌کنندگان</div><div class="text-2xl font-extrabold text-[#0f766e]">${toFa(allRecs.length)} نفر</div></div>
+              <div class="p-3 rounded-2xl bg-sky-50 dark:bg-slate-800 border border-sky-200"><div class="text-xs text-slate-500">میانگین کلاس</div><div class="text-2xl font-extrabold text-[#0284c7]">${toFa(avg)}</div></div>
+              <div class="p-3 rounded-2xl bg-amber-50 dark:bg-slate-800 border border-amber-200"><div class="text-xs text-slate-500">بالاترین نمره</div><div class="text-2xl font-extrabold text-[#d97706]">${toFa(maxSc)}</div></div>
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-slate-800 border border-emerald-200"><div class="text-xs text-slate-500">تعداد ممتازین (۸۵+)</div><div class="text-2xl font-extrabold text-[#059669]">${toFa(excCnt)} نفر</div></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <input type="text" value="${S.tSearch}" oninput="S.tSearch=this.value; render();" placeholder="جستجو بر اساس نام دانش‌آموز..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border" />
+              <select onchange="S.tClass=this.value; render();" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border">
+                <option value="all" ${S.tClass==='all'?'selected':''}>همه کلاس‌ها</option>
+                ${classes.map(c => `<option value="${c}" ${S.tClass===c?'selected':''}>${c}</option>`).join('')}
+              </select>
+              <select onchange="S.tSort=this.value; render();" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border">
+                <option value="highest" ${S.tSort==='highest'?'selected':''}>بیشترین امتیاز</option>
+                <option value="newest" ${S.tSort==='newest'?'selected':''}>جدیدترین</option>
+              </select>
+            </div>
+
+            <div class="overflow-x-auto">
+              ${filtered.length ? `
+                <table class="w-full text-center text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                      <th class="p-2.5">رتبه</th><th class="p-2.5">نام دانش‌آموز</th><th class="p-2.5">کلاس</th><th class="p-2.5">سفر</th><th class="p-2.5">قواعد</th><th class="p-2.5">بازی</th><th class="p-2.5">آزمون</th><th class="p-2.5">کل (از ۱۰۰)</th><th class="p-2.5">تاریخ</th><th class="p-2.5">گواهی</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map((r, i) => `
+                      <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="p-2.5 font-extrabold">${i===0?'🥇':i===1?'🥈':i===2?'🥉':toFa(i+1)}</td>
+                        <td class="p-2.5 font-bold">${r.name}</td>
+                        <td class="p-2.5">${r.className || '—'}</td>
+                        <td class="p-2.5">${toFa(r.t1)}</td>
+                        <td class="p-2.5">${toFa(r.t2)}</td>
+                        <td class="p-2.5">${toFa(r.games)}</td>
+                        <td class="p-2.5">${toFa(r.exam)}</td>
+                        <td class="p-2.5 font-extrabold text-[#0f766e]">${toFa(r.total)}</td>
+                        <td class="p-2.5 text-[11px] text-slate-500">${r.dateFa || ''}</td>
+                        <td class="p-2.5">
+                          <button onclick='downloadCertPDF(${JSON.stringify(r).replace(/'/g,"&#39;")})' class="px-2.5 py-1 rounded-lg bg-teal-100 text-[#0f766e] hover:bg-[#0f766e] hover:text-white text-xs font-bold transition">📄 PDF</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              ` : `<div class="text-center py-8 text-xs text-slate-400">هنوز نمره‌ای ثبت نشده است. اولین نفری باش که امتیازش را ثبت می‌کند! 🌟</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================== راه‌اندازی اولیه ==================
+    window.onload = function () {
+      initExamPool(false);
+      loadS();
+      syncHeader();
+      goTab('t1');
+    };
+  </script>
+</body>
+</html>
